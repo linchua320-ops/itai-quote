@@ -1639,9 +1639,9 @@ function autoFill(p){
 // 拉門分類（卡片依此分組顯示）
 const DOOR_CATS=[
   {id:'three', label:'三片式', ids:['j2001','j4000','j5000','j6000','j6001','j7000']},
-  {id:'slide', label:'左右橫移', ids:['h5028','h5038','h5048','h5058','h5248al','h5248ss','h5248b','h5488','h5588']},
+  {id:'slide', label:'左右橫移', ids:['h5028','h5038','h5048','h5058','h5248al','h5248ss','h5248b','h5488']},
   {id:'swing', label:'內推外開', ids:['h5024','h5100','h5024ti','h5100ti','h5024b','h5100b','h5300','h5700','h5800','h5800b','h5900','h5198','h8000']},
-  {id:'special', label:'特殊形式（摺疊／圓弧／日式門）', ids:['h6800','hailong2000','jinlong6000','guiguan3000']},
+  {id:'special', label:'特殊形式', ids:['h5588','jinlong6000','guiguan3000','h6800','hailong2000']},
 ];
 // 顯示用品名：系列型號在前（例「皇冠5100 無邊框不鏽鋼」）
 function dispName(p){ const a=p.name.split('\n'); return a[1] ? a[1]+' '+a[0] : a[0]; }
