@@ -57,8 +57,11 @@ html,body{height:100%;overflow:hidden;font-family:'Noto Sans TC',sans-serif;back
 .product-card.selected::after{content:'✓';position:absolute;top:7px;right:8px;background:var(--gold);color:var(--navy);width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;line-height:20px;text-align:center}
 .product-card img{width:100%;height:84px;object-fit:cover;display:block;background:#e8e0d0}
 .pc-body{padding:7px 9px 9px}
-.pc-series{font-size:9.5px;color:var(--muted);letter-spacing:.5px;margin-bottom:1px}
-.pc-name{font-size:11.5px;font-weight:500;color:var(--navy);line-height:1.35;margin-bottom:3px}
+.pc-name{font-size:14px;font-weight:700;color:var(--navy);line-height:1.3;margin-bottom:1px;letter-spacing:.3px}
+.pc-desc{font-size:10.5px;font-weight:400;color:var(--muted);line-height:1.35;margin-bottom:3px}
+.pc-cat{grid-column:1/-1;font-size:12.5px;font-weight:700;color:var(--navy);padding:8px 2px 2px;border-bottom:1.5px solid var(--gold);margin-top:4px;display:flex;justify-content:space-between;align-items:baseline}
+.pc-cat:first-child{margin-top:0;padding-top:0}
+.pc-cat small{font-size:10.5px;font-weight:400;color:var(--muted)}
 .pc-price{font-size:10px;color:var(--muted)}
 .pc-badge{font-size:9px;padding:1px 5px;border-radius:3px;margin-top:3px;display:inline-block}
 .b-inc{background:#e3f5e3;color:var(--success)}
@@ -1633,10 +1636,30 @@ function autoFill(p){
 // =====================================================================
 // Product cards
 // =====================================================================
+// 拉門分類（卡片依此分組顯示）
+const DOOR_CATS=[
+  {id:'three', label:'三片式', ids:['j2001','j4000','j5000','j6000','j6001','j7000']},
+  {id:'slide', label:'左右橫移', ids:['h5028','h5038','h5048','h5058','h5248al','h5248ss','h5248b','h5488','h5588']},
+  {id:'swing', label:'內推外開', ids:['h5024','h5100','h5024ti','h5100ti','h5024b','h5100b','h5300','h5700','h5800','h5800b','h5900','h5198','h8000']},
+  {id:'special', label:'特殊形式（摺疊／圓弧／日式門）', ids:['h6800','hailong2000','jinlong6000','guiguan3000']},
+];
+// 顯示用品名：系列型號在前（例「皇冠5100 無邊框不鏽鋼」）
+function dispName(p){ const a=p.name.split('\n'); return a[1] ? a[1]+' '+a[0] : a[0]; }
+
 function renderCards(){
   const grid=document.getElementById('productGrid');
   grid.innerHTML='';
-  PRODUCTS.forEach(p=>{
+  const seen=new Set();
+  const groups=DOOR_CATS.map(c=>({label:c.label, items:c.ids.map(getP).filter(Boolean)}));
+  groups.forEach(g=>g.items.forEach(p=>seen.add(p.id)));
+  const rest=PRODUCTS.filter(p=>!seen.has(p.id));
+  if(rest.length) groups.push({label:'其他', items:rest});
+  groups.forEach(g=>{
+   if(!g.items.length) return;
+   const h=document.createElement('div');
+   h.className='pc-cat'; h.innerHTML=`<span>${g.label}</span><small>${g.items.length} 款</small>`;
+   grid.appendChild(h);
+   g.items.forEach(p=>{
     const m=getM(p.id);
     const card=document.createElement('div');
     card.className='product-card'+(selectedId===p.id?' selected':'');
@@ -1648,8 +1671,8 @@ function renderCards(){
     const shortName=p.name.split('\n')[0]||'';
     card.innerHTML=`<img src="${p.img}" alt="" loading="lazy" onerror="this.style.background='#ddd'">
       <div class="pc-body">
-        <div class="pc-series">${seriesName}</div>
-        <div class="pc-name">${shortName}</div>
+        <div class="pc-name">${seriesName||shortName}</div>
+        ${seriesName?`<div class="pc-desc">${shortName}</div>`:''}
         <div class="pc-price">${fmt(startPrice)}～</div>
         <div class="pc-badge ${iCls}">${iText}</div>
       </div>`;
@@ -1661,6 +1684,7 @@ function renderCards(){
     card.addEventListener('mouseup',()=>clearTimeout(pt));
     card.addEventListener('mouseleave',()=>clearTimeout(pt));
     grid.appendChild(card);
+   });
   });
 }
 
@@ -2071,7 +2095,7 @@ function copyQuote(){
   if(!q||!q.item){ showToast('請完成規格選擇'); return; }
   const {p,item,w,h}=q;
   let t=`【一太e衛浴 報價單】\n━━━━━━━━━━━━━━\n`;
-  t+=`款式：${p.name.replace('\n',' ')}\n`;
+  t+=`款式：${dispName(p)}\n`;
   const spec=item.variant.path.concat(item.color?[item.color.label]:[],[item.size.label]).join('／');
   t+=`規格：${spec}\n`;
   if(w) t+=`尺寸：${w} × ${h} cm\n`;
@@ -2105,7 +2129,7 @@ function showToast(msg){
 function openModal(id){
   const m=getM(id); const p=getP(id);
   document.getElementById('editingId').value=id;
-  document.getElementById('modalTitle').textContent=p.name.replace('\n',' ')+' — 安裝費設定';
+  document.getElementById('modalTitle').textContent=dispName(p)+' — 安裝費設定';
   document.getElementById('editInstallType').value=m.installType;
   document.getElementById('editInstallFee').value=m.installFee||'';
   document.getElementById('editSurveyFee').value=m.surveyFee!=null?m.surveyFee:500;
@@ -2152,7 +2176,7 @@ function renderPricePanel(){
     const rows=flattenPriceRows(p);
     if(rows.length===0) return;
     html+=`<div class="pe-product">`;
-    html+=`<div class="pe-pname">${p.name.replace('\n',' ')}</div>`;
+    html+=`<div class="pe-pname">${dispName(p)}</div>`;
     html+=`<div class="pe-table">`;
     rows.forEach(r=>{
       html+=`<div class="pe-row" style="cursor:default">
@@ -2592,7 +2616,7 @@ body.embed .btn-copy{padding:12px 11px}
       extras.push({name:cleanLabel(l.label), specW:'', specH:'', qty:1, price:l.amount, note:l.sub||''});
     });
     var items = [{
-      name: p.name.replace('\n',' ') + ' ' + spec,
+      name: dispName(p) + ' ' + spec,
       specW: q.w ? String(q.w) : '', specH: q.h ? String(q.h) : '',
       qty: 1, price: doorPrice, note: notes.join('、'),
       photo: p.img ? absUrl(p.img) : null
