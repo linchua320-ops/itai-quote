@@ -407,10 +407,9 @@ select:focus{border-color:var(--gold)}
         <div class="presets">
           <button class="preset-btn active" onclick="setDiscount(100)">不打折</button>
           <button class="preset-btn" onclick="setDiscount(95)">95折</button>
-          <button class="preset-btn" onclick="setDiscount(90)">9折</button>
+          <button class="preset-btn" onclick="setDiscount(92)">92折</button>
           <button class="preset-btn" onclick="setDiscount(88)">88折</button>
           <button class="preset-btn" onclick="setDiscount(85)">85折</button>
-          <button class="preset-btn" onclick="setDiscount(80)">8折</button>
         </div>
       </div>
     </div>
@@ -2581,6 +2580,8 @@ body.embed .btn-copy{padding:12px 11px}
 .btn-addquote{background:var(--navy);color:#fff;border:none;border-radius:10px;padding:12px 14px;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;letter-spacing:.5px;white-space:nowrap}
 .btn-addquote:active{opacity:.8}
 .bath-addquote{display:block;width:100%;margin-top:10px;padding:13px}
+.film-sep-row{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);margin:2px 0 10px;cursor:pointer}
+.film-sep-row input{width:16px;height:16px;accent-color:var(--navy)}
 </style>
 <script>
 (function(){
@@ -2592,29 +2593,60 @@ body.embed .btn-copy{padding:12px 11px}
   function absUrl(rel){ try{ return new URL(rel, location.href).href; }catch(e){ return null; } }
   // 給客戶看的品名：拿掉內部用的折數、每才單價、「不打折」等字樣
   function cleanLabel(s){
-    return String(s).replace(/（(不打折|經銷價)）/g,'').replace(/×\$\d+/g,'').replace(/\s*×\d+(\.\d+)?折/g,'').replace(/\s+/g,' ').trim();
+    return String(s).replace(/（(不打折|經銷價)）/g,'').replace(/×\$\d+/g,'').replace(/\s*×\d+(\.\d+)?折/g,'')
+      .replace(/\s*\d+(\.\d+)?才/g,'').replace(/\s+/g,' ').trim();
   }
   function send(items){
     window.parent.postMessage({type:'itai_add_items', items:items}, '*');
     showToast('✓ 已加入報價單');
   }
 
-  // ── 拉門：主體一列（牌價折後＋安裝＋丈量），其餘加購各自一列，加總等於畫面上的合計估價 ──
+  // 門片材質文字：8mm強化玻璃／PS板…（有換玻璃以換後為準）
+  function materialText(p, item){
+    var gc = getGlassCost();
+    if(gc && gc.opt) return gc.opt.label.replace(/\s+/g,'').replace('透明強玻','強化玻璃').replace('強玻','強化玻璃');
+    var path = item.variant.path || [];
+    for(var i=0;i<path.length;i++){
+      var t = path[i];
+      if(/PS板/.test(t)) return 'PS板';
+      if(/壓克力/.test(t)) return '白色壓克力板';
+      var m = t.match(/(\d+)\s*mm/);
+      if(m) return m[1]+'mm'+(/砂膜/.test(t)?'砂膜':'')+'強化玻璃';
+    }
+    if(p.glass) return p.glass+'mm強化玻璃';
+    var n = (p.note||'').match(/強玻\s*(\d+)mm|強玻(\d+)mm/);
+    if(n) return (n[1]||n[2])+'mm強化玻璃';
+    return '';
+  }
+  function filmSeparate(){ var el=document.getElementById('filmSepToggle'); return !!(el && el.checked); }
+
+  // ── 拉門：主體一列（牌價折後＋安裝＋丈量＋防爆膜），其餘加購各自一列，加總等於畫面上的合計估價 ──
   window.addDoorToQuote = function(){
     if(!selectedId){ showToast('請先選擇款式'); return; }
     var q = computeQuote();
     if(!q || !q.item){ showToast('請完成規格選擇'); return; }
     var p = q.p, item = q.item;
     var spec = item.variant.path.concat(item.color?[item.color.label]:[],[item.size.label]).join('／');
-    var doorPrice = 0, notes = [], extras = [];
+    var sep = filmSeparate();
+    var doorPrice = 0, extras = [], hasFilm = false, handleNotes = [];
     q.lines.forEach(function(l){
       if(l.info) return;
       if(l.cls === 'disc'){ doorPrice += l.amount||0; return; }
-      if(/^安裝費/.test(l.label)){ doorPrice += l.amount||0; notes.push('含基本安裝'); return; }
-      if(/^丈量費/.test(l.label)){ doorPrice += l.amount||0; notes.push('含丈量'); return; }
-      if(!l.amount){ if(!l.skipCopy && /^把手換/.test(l.label)) notes.push(cleanLabel(l.label)); return; }
+      if(/^安裝費/.test(l.label) || /^丈量費/.test(l.label)){ doorPrice += l.amount||0; return; }
+      if(/^防爆貼膜/.test(l.label)){
+        if(!l.amount) return;
+        hasFilm = true;
+        if(sep) extras.push({name:q.film.name+'防爆膜', specW:'', specH:'', qty:1, price:l.amount, note:''});
+        else doorPrice += l.amount;
+        return;
+      }
+      if(!l.amount){ if(!l.skipCopy && /^把手換/.test(l.label)) handleNotes.push(cleanLabel(l.label)); return; }
       extras.push({name:cleanLabel(l.label), specW:'', specH:'', qty:1, price:l.amount, note:l.sub||''});
     });
+    var notes = ['含基本安裝'];
+    if(hasFilm && !sep) notes.push(q.film.name+'防爆膜');
+    var mat = materialText(p, item); if(mat) notes.push(mat);
+    notes = notes.concat(handleNotes);
     var items = [{
       name: dispName(p) + ' ' + spec,
       specW: q.w ? String(q.w) : '', specH: q.h ? String(q.h) : '',
@@ -2624,7 +2656,7 @@ body.embed .btn-copy{padding:12px 11px}
     var sum = items.reduce(function(s,it){ return s + it.price*it.qty; }, 0);
     if(sum !== q.total){   // 保險：金額對不上就整筆合併成一列，確保報價單金額與試算一致
       items = [{name:items[0].name, specW:items[0].specW, specH:items[0].specH, qty:1, price:q.total,
-                note:extras.map(function(x){ return x.name; }).concat(notes).join('、'), photo:items[0].photo}];
+                note:notes.concat(extras.map(function(x){ return x.name; })).join('、'), photo:items[0].photo}];
     }
     send(items);
   };
@@ -2651,6 +2683,19 @@ body.embed .btn-copy{padding:12px 11px}
     Object.keys(rm).forEach(function(n){ items.push({name:n, specW:'', specH:'', qty:rm[n].qty, price:rm[n].price, note:'非專程'}); });
     send(items);
   };
+
+  // 防爆膜選項：加入報價單時是否分開一列（預設合併在拉門價格內）
+  var ft = document.getElementById('filmTypes');
+  if(ft){
+    var row = document.createElement('label');
+    row.className = 'film-sep-row';
+    var saved = false; try{ saved = localStorage.getItem('itai_filmSeparate') === '1'; }catch(e){}
+    row.innerHTML = '<input type="checkbox" id="filmSepToggle"'+(saved?' checked':'')+'> 加入報價單時，防爆膜分開一列顯示';
+    ft.insertAdjacentElement('afterend', row);
+    row.querySelector('input').addEventListener('change', function(){
+      try{ localStorage.setItem('itai_filmSeparate', this.checked?'1':'0'); }catch(e){}
+    });
+  }
 
   // 拉門：在底部合計列加上「加入報價單」
   var bar = document.querySelector('#quoteBar .quote-bar-inner');
