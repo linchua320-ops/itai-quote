@@ -461,9 +461,51 @@ select:focus{border-color:var(--gold)}
         </div>
       </div>
       <div class="section">
+        <div class="section-hdr"><div class="snum">🧼</div><div class="stitle">瓷盆浴櫃系列</div></div>
+        <div class="section-body">
+          <div class="bath-note">基本安裝費每組 $2,500（不打折）｜盆＋櫃算一組，安裝費計在盆｜檯上盆落水頭、P管另計</div>
+          <div id="bathBasinGrid" class="bath-grid"></div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-hdr"><div class="snum">🪞</div><div class="stitle">鏡櫃系列</div></div>
+        <div class="section-body">
+          <div class="bath-note">基本安裝費每組 $2,000（不打折）</div>
+          <div id="bathMirrorCabGrid" class="bath-grid"></div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-hdr"><div class="snum">🪞</div><div class="stitle">浴鏡系列</div></div>
+        <div class="section-body">
+          <div class="bath-note">基本安裝費每組 $800（不打折）｜ET051 客製另行報價</div>
+          <div id="bathMirrorGrid" class="bath-grid"></div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-hdr"><div class="snum">🛁</div><div class="stitle">浴缸系列</div></div>
+        <div class="section-body">
+          <div class="bath-note">浴缸、貴妃浴缸安裝費每組 $2,000｜走入式浴缸運費＋安裝 $5,500 起｜無電梯每層另加（浴缸 $100／走入式 $600）</div>
+          <div id="bathTubGrid" class="bath-grid"></div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-hdr"><div class="snum">♨️</div><div class="stitle">蒸氣機系列</div></div>
+        <div class="section-body">
+          <div class="bath-note">基本安裝費每組 $3,000（不打折）｜每組附多功能蒸氣盒｜電壓 220V</div>
+          <div id="bathSteamGrid" class="bath-grid"></div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-hdr"><div class="snum">🔥</div><div class="stitle">遠紅外線健康屋</div></div>
+        <div class="section-body">
+          <div class="bath-note">基本安裝費每組 $5,000（不打折）｜無電梯每層加 $500</div>
+          <div id="bathSaunaGrid" class="bath-grid"></div>
+        </div>
+      </div>
+      <div class="section">
         <div class="section-hdr"><div class="snum">🚰</div><div class="stitle">龍頭／蓮蓬頭／沖洗器系列</div></div>
         <div class="section-body">
-          <div class="bath-note">安裝費每組 $1,100（不打折）｜未達 $3,000 外加運費 $150</div>
+          <div class="bath-note">龍頭安裝費每組 $1,100｜滑桿、蓮蓬頭把手、沖洗器每組 $500（不打折）｜未達 $3,000 外加運費 $150</div>
           <div id="bathFaucetGrid" class="bath-grid"></div>
         </div>
       </div>
@@ -780,6 +822,14 @@ const PRODUCTS = [
     note:'5024／5026／5100系列，高度200cm，透明強玻8mm。牌價含基本安裝。尺寸超過上表另行報價。'
   },
 
+  // ── 皇冠 5100（p.08，與5024同一張牌價表）─────────────────
+  { id:'h5100', name:'無邊框不鏽鋼\n皇冠5100', img:'imgs/h5024ti.jpg',
+    installType:'included', installFee:0, surveyFee:500,
+    stepLabels:['型式'], sizeLabel:'寬度 / 尺寸',
+    variants:scaleVariants(V5024,1),
+    note:'5024／5026／5100系列，高度200cm，透明強玻8mm。標配直桿把手 ET-628-SS。牌價含基本安裝。尺寸超過上表另行報價。'
+  },
+
   // ── 皇冠 5024 鍍鈦（p.09）──────────────────────────────
   { id:'h5024ti', name:'鍍鈦無邊框不鏽鋼\n皇冠5024鍍鈦', img:'imgs/h5024ti.jpg',
     installType:'included', installFee:0, surveyFee:500,
@@ -794,12 +844,34 @@ const PRODUCTS = [
     note:'5024／5100鈦加工系列，高度200cm。把手ET-624B-S換T型把手ET-639-S加1,800元（未計入）。牌價含基本安裝。'
   },
 
+  // ── 皇冠 5100 鍍鈦（p.09，與5024鍍鈦同價）────────────────
+  { id:'h5100ti', name:'鍍鈦無邊框不鏽鋼\n皇冠5100鍍鈦', img:'imgs/h5024ti.jpg',
+    installType:'included', installFee:0, surveyFee:500,
+    stepLabels:['型式'], sizeLabel:'寬度 / 尺寸',
+    variants:[
+      V(['單開門'],200,'I',[['80×200cm以內',21300]]),
+      V(['單開門+固定面'],200,'I',zip(W120_180,[35300,36500,37700])),
+      V(['單開門+左右固定面'],200,'I',zip(W150_200,[45600,46800,48000])),
+      V(['90度轉角型（單開+雙固）'],200,'L',zip(C100_120,[51400,54400])),
+      V(['五角型（單開+雙固）'],200,'W',zip(C100_120,[51100,54100])),
+    ],
+    note:'5024／5100鈦加工系列，顏色：鏡面黑、鏡面香檳金、鏡面紅金、鏡面古咖。高度200cm。把手ET-624B-S換T型把手ET-639-S加1,800元。牌價含基本安裝。'
+  },
+
   // ── 皇冠 5024B 黑色＝5024牌價 ×1.2（p.08 備註）────────────
   { id:'h5024b', name:'霧面黑不鏽鋼\n皇冠5024B', img:'imgs/h5800b.jpg',
     installType:'included', installFee:0, surveyFee:500,
     stepLabels:['型式'], sizeLabel:'寬度 / 尺寸',
     variants:scaleVariants(V5024,1.2),
     note:'同5024，黑色依售價加二成（顯示價已含加成）。高度200cm。牌價含基本安裝。'
+  },
+
+  // ── 皇冠 5100B 黑色＝5100牌價 ×1.2（p.08 備註）────────────
+  { id:'h5100b', name:'霧面黑不鏽鋼\n皇冠5100B', img:'imgs/h5800b.jpg',
+    installType:'included', installFee:0, surveyFee:500,
+    stepLabels:['型式'], sizeLabel:'寬度 / 尺寸',
+    variants:scaleVariants(V5024,1.2),
+    note:'同5100，黑色依售價加二成（顯示價已含加成）。標配直桿把手 ET-PB039-S-BB。高度200cm。牌價含基本安裝。'
   },
 
   // ── 皇冠 5300（p.08）──────────────────────────────────
@@ -1088,6 +1160,123 @@ const BATH_CATEGORIES = [
     ]
   },
   {
+    id: 'basin',
+    gridId: 'bathBasinGrid',
+    installFee: 2500,
+    items: [
+      // 盆（p.17／p.18）：基本安裝費每組 $2,500，算在盆
+      {id:'EC-9050A',     name:'瓷盆', model:'EC-9050A 盆', price:4500, note:'W53.5×D46×H18.5cm'},
+      {id:'EC-9050A-MB',  name:'瓷盆', model:'EC-9050A-MB 盆', price:6700, note:'W53.5×D46×H18.5cm'},
+      {id:'EC-8060C-60',  name:'瓷盆', model:'EC-8060C-60 盆', price:5300, note:'W60×D50×H20cm'},
+      {id:'EC-8075C-75',  name:'瓷盆', model:'EC-8075C-75 盆', price:6300, note:'W75×D50×H20cm'},
+      {id:'EC-8090C-90',  name:'瓷盆', model:'EC-8090C-90 盆', price:7900, note:'W91×D50×H20cm'},
+      {id:'EC-9335-70',   name:'瓷盆', model:'EC-9335-70 盆', price:5000, note:'W71×D47.5×H25.5cm'},
+      {id:'EC-9335-80',   name:'瓷盆', model:'EC-9335-80 盆', price:5300, note:'W81×D47.5×H25.5cm'},
+      {id:'EC-9048A',     name:'瓷盆', model:'EC-9048A 盆', price:5100, note:'W48×D24×H14.5cm'},
+      {id:'EC-9048AC',    name:'瓷盆', model:'EC-9048AC 盆', price:4400, note:'W46×D26×H12cm'},
+      {id:'EC-A647',      name:'瓷盆', model:'EC-A647 盆', price:4600, note:'W60×D47×H20cm'},
+      {id:'EC-A747',      name:'瓷盆', model:'EC-A747 盆', price:5000, note:'W70×D47×H20cm'},
+      {id:'EC-A847',      name:'瓷盆', model:'EC-A847 盆', price:5300, note:'W80×D47×H20cm'},
+      {id:'EC-78352',     name:'檯上盆', model:'EC-78352 盆', price:3000, note:'W42×D26.5×H13.5cm・落水頭／P管另計'},
+      {id:'EC-561',       name:'下崁瓷盆', model:'EC-561 盆', price:3900, note:'W55×D40×H21cm'},
+      {id:'EC-551B',      name:'下崁瓷盆', model:'EC-551B 盆', price:4000, note:'W38×D38×H17.5cm'},
+      {id:'EC-540NX',     name:'下崁瓷盆', model:'EC-540NX 盆', price:3900, note:'W51.5×D38.5×H18.5cm'},
+      // 櫃：與盆同一組安裝，不另收安裝費
+      {id:'EC-9050A-BW',    name:'浴櫃', model:'EC-9050A-BW 櫃', price:19300, note:'W52×D45.5×H60cm・與盆同組安裝', installFeeOverride:0},
+      {id:'EC-9050A-B',     name:'浴櫃', model:'EC-9050A-B 櫃', price:12300, note:'W52×D45.5×H60cm・與盆同組安裝', installFeeOverride:0},
+      {id:'EC-9050A-MB-BA', name:'浴櫃', model:'EC-9050A-MB-BA 櫃', price:13600, note:'W52×D45.5×H60cm・與盆同組安裝', installFeeOverride:0},
+      {id:'EC-8060C-60B',   name:'浴櫃', model:'EC-8060C-60B 櫃', price:12900, note:'W60×D35×H60cm・與盆同組安裝', installFeeOverride:0},
+      {id:'EC-8075C-75B',   name:'浴櫃', model:'EC-8075C-75B 櫃', price:15800, note:'W75×D35×H60cm・與盆同組安裝', installFeeOverride:0},
+      {id:'EC-8090C-90B',   name:'浴櫃', model:'EC-8090C-90B 櫃', price:19100, note:'W90×D35×H60cm・與盆同組安裝', installFeeOverride:0},
+      {id:'EC-9335-60B',    name:'浴櫃', model:'EC-9335-60B 櫃', price:12300, note:'W58.5×D45.5×H60cm・與盆同組安裝', installFeeOverride:0},
+      {id:'EC-9335-70B',    name:'浴櫃', model:'EC-9335-70B 櫃', price:13400, note:'W68.5×D45.5×H60cm・與盆同組安裝', installFeeOverride:0},
+      {id:'EC-9335-80B',    name:'浴櫃', model:'EC-9335-80B 櫃', price:14800, note:'W78.5×D45.5×H60cm・與盆同組安裝', installFeeOverride:0},
+      {id:'EC-9048A-BA',    name:'浴櫃', model:'EC-9048A-BA 櫃', price:11000, note:'W48×D23.5×H50cm・與盆同組安裝', installFeeOverride:0},
+      {id:'EC-9048AC-BB',   name:'浴櫃', model:'EC-9048AC-BB 櫃', price:11000, note:'W43×D23×H53cm・與盆同組安裝', installFeeOverride:0},
+      // 浴櫃（款式）
+      {id:'Z-GLDC001-1', name:'浴櫃(碳灰鋼烤)', model:'Z-GLDC001-1', price:12300, note:'W58×D45.5×H60cm'},
+      {id:'Z-GLDC002-1', name:'浴櫃(陶白鋼烤)', model:'Z-GLDC002-1', price:16300, note:'W58×D45.5×H60cm'},
+      {id:'Z-GLDC003-1', name:'浴櫃(原木黃橡)', model:'Z-GLDC003-1', price:11500, note:'W58×D45.5×H60cm'},
+      {id:'Z-GLDC004-1', name:'浴櫃(璀璨金鋼烤)', model:'Z-GLDC004-1', price:12800, note:'W58×D45.5×H60cm'},
+      {id:'Z-GLDC006-1', name:'浴櫃(北美原橡)', model:'Z-GLDC006-1', price:11500, note:'W58×D45.5×H60cm'},
+      // 檯上盆搭配（零件，不另收安裝費）
+      {id:'TL-6077', name:'落水頭', model:'TL-6077', price:1300, note:'適用EC-J2051、EC-78352', installFeeOverride:0},
+      {id:'K-01M',   name:'P管', model:'K-01M', price:700, installFeeOverride:0},
+    ]
+  },
+  {
+    id: 'mirrorcab',
+    gridId: 'bathMirrorCabGrid',
+    installFee: 2000,
+    items: [
+      {id:'Z-GLDM001', name:'鏡櫃(碳灰鋼烤)', model:'Z-GLDM001', price:13400, note:'W60×D15×H70cm'},
+      {id:'Z-GLDM002', name:'鏡櫃(陶白鋼烤)', model:'Z-GLDM002', price:13400, note:'W60×D15×H70cm'},
+      {id:'Z-GLDM003', name:'鏡櫃(原木黃橡)', model:'Z-GLDM003', price:11200, note:'W60×D15×H60cm'},
+      {id:'Z-GLDM007', name:'鏡櫃(璀璨金鋼烤)', model:'Z-GLDM007', price:13400, note:'W60×D15×H70cm'},
+      {id:'Z-GLDM006', name:'鏡櫃(北美原橡)', model:'Z-GLDM006', price:10700, note:'W60×D15×H60cm'},
+    ]
+  },
+  {
+    id: 'mirror',
+    gridId: 'bathMirrorGrid',
+    installFee: 800,
+    items: [
+      {id:'ET905H',      name:'除霧浴鏡', model:'ET905H', price:5800, note:'60×80cm'},
+      {id:'ET907H',      name:'除霧浴鏡', model:'ET907H', price:6000, note:'60×80cm'},
+      {id:'Z-SF005',     name:'浴鏡', model:'Z-SF005', price:9400, note:'80×60cm'},
+      {id:'Z-SF006-60',  name:'浴鏡', model:'Z-SF006', price:10700, note:'60×60cm'},
+      {id:'Z-SF006-70',  name:'浴鏡', model:'Z-SF006', price:12000, note:'70×70cm'},
+      {id:'Z-SF006-80',  name:'浴鏡', model:'Z-SF006', price:13400, note:'80×80cm'},
+      {id:'Z-SF004',     name:'浴鏡', model:'Z-SF004', price:5200, note:'60×90cm'},
+      {id:'ET-SF101',    name:'浴鏡', model:'ET-SF101', price:4600, note:'60×80cm'},
+      {id:'ET-SF101-B',  name:'浴鏡', model:'ET-SF101-B', price:4800, note:'60×80cm'},
+      {id:'ET-SF101-W',  name:'浴鏡', model:'ET-SF101-W', price:4800, note:'60×80cm'},
+      {id:'ET-SF101-DG', name:'浴鏡', model:'ET-SF101-DG', price:4800, note:'60×80cm'},
+      {id:'Z-SF3001',    name:'浴鏡', model:'Z-SF3001', price:3400, note:'60×80cm'},
+      {id:'ET-SF3006',   name:'浴鏡', model:'ET-SF3006', price:3400, note:'60×80cm'},
+      {id:'ET-SF3007',   name:'浴鏡', model:'ET-SF3007', price:3400, note:'60×80cm'},
+    ]
+  },
+  {
+    id: 'bathtub',
+    gridId: 'bathTubGrid',
+    installFee: 2000,
+    items: [
+      {id:'AF120',  name:'浴缸', model:'AF120', price:27000, note:'118×70×56cm'},
+      {id:'ET-803', name:'浴缸', model:'ET-803', price:23300, note:'121×75×70cm'},
+      {id:'Z-A147', name:'貴妃浴缸', model:'Z-A147', price:44500, note:'140×73×59(68)cm'},
+      {id:'Z-A157', name:'貴妃浴缸', model:'Z-A157', price:44500, note:'150×74×59(67)cm'},
+      {id:'Z-A177', name:'貴妃浴缸', model:'Z-A177', price:48500, note:'169×78×61(65)cm'},
+      // 走入式：運費＋基本安裝費 $5,500
+      {id:'ET-AD-D0001', name:'走入式浴缸', model:'ET-AD-D0001-R/L', price:140700, note:'132×75×104cm・含運費', installFeeOverride:5500},
+      {id:'ET-AD-D0002', name:'走入式浴缸', model:'ET-AD-D0002-R/L', price:137700, note:'110×68×102cm・含運費', installFeeOverride:5500},
+    ]
+  },
+  {
+    id: 'steam',
+    gridId: 'bathSteamGrid',
+    installFee: 3000,
+    items: [
+      {id:'ET-S78-6',   name:'蒸氣機(手動排水)', model:'ET-S78-6', price:27600, note:'6kw・220V'},
+      {id:'ET-S78-6A',  name:'蒸氣機(自動排水)', model:'ET-S78-6A', price:30300, note:'6kw・220V'},
+      {id:'ET-S78-8',   name:'蒸氣機(手動排水)', model:'ET-S78-8', price:30300, note:'8kw・220V'},
+      {id:'ET-S78-8A',  name:'蒸氣機(自動排水)', model:'ET-S78-8A', price:33000, note:'8kw・220V'},
+      {id:'ET-S78-10',  name:'蒸氣機(手動排水)', model:'ET-S78-10', price:33000, note:'10kw・220V'},
+      {id:'ET-S78-10A', name:'蒸氣機(自動排水)', model:'ET-S78-10A', price:35700, note:'10kw・220V'},
+    ]
+  },
+  {
+    id: 'sauna',
+    gridId: 'bathSaunaGrid',
+    installFee: 5000,
+    items: [
+      {id:'FIR-6106A', name:'遠紅外線健康屋(單人座)', model:'FIR-6106A', price:98000, note:'81×88×188cm・碳纖維 110V'},
+      {id:'FIR-6103C', name:'遠紅外線健康屋(單人座)', model:'FIR-6103C', price:120000, note:'98×98.5×195cm・碳纖維 220V'},
+      {id:'FIR-6203C', name:'遠紅外線健康屋(雙人座)', model:'FIR-6203C', price:150000, note:'120×100×195cm・碳纖維 220V'},
+      {id:'FIR-BASE',  name:'健康屋加裝底座', model:'加裝底座', price:2000, installFeeOverride:0},
+    ]
+  },
+  {
     id: 'faucet',
     gridId: 'bathFaucetGrid',
     installFee: 1100,
@@ -1096,20 +1285,29 @@ const BATH_CATEGORIES = [
       {id:'ET-TD-685',    name:'面盆龍頭', model:'ET-TD-685', price:3300, note:'15cm'},
       {id:'Z-D-9088',     name:'面盆龍頭', model:'Z-D-9088', price:5700, note:'15cm'},
       {id:'ET-D-9788',    name:'面盆龍頭', model:'ET-D-9788', price:4000, note:'15cm'},
+      {id:'Z-108088',     name:'面盆龍頭', model:'Z-108088', price:5600, note:'15.2cm'},
+      {id:'ET-D-9788MB',  name:'面盆龍頭', model:'ET-D-9788MB', price:4900, note:'15cm'},
       // 淋浴龍頭
       {id:'ET-SD-606',    name:'淋浴龍頭', model:'ET-SD-606', price:3300},
+      {id:'Z-D-9066',     name:'淋浴龍頭', model:'Z-D-9066', price:6500},
+      {id:'ET-D-9765',    name:'淋浴龍頭', model:'ET-D-9765', price:4500},
+      {id:'Z-108066',     name:'淋浴龍頭', model:'Z-108066', price:6700},
+      {id:'ET-D-9765MB',  name:'淋浴龍頭', model:'ET-D-9765MB', price:5400},
+      // 浴缸龍頭
+      {id:'Z-SB-0403',    name:'浴缸龍頭', model:'Z-SB-0403', price:7400},
+      {id:'Z-SB-0405',    name:'浴缸龍頭', model:'Z-SB-0405', price:10800},
       // 高級滑桿
-      {id:'Z-D-115',      name:'高級滑桿', model:'Z-D-115', price:1300, note:'69cm'},
-      {id:'Z-D-118',      name:'高級滑桿', model:'Z-D-118', price:1600, note:'65.8cm'},
-      {id:'Z-TAP-518212', name:'高級滑桿', model:'Z-TAP-518212', price:1800, note:'66cm'},
-      {id:'Z-D-212',      name:'高級滑桿', model:'Z-D-212', price:1600, note:'65.8cm'},
+      {id:'Z-D-115',      name:'高級滑桿', model:'Z-D-115', price:1300, note:'69cm', installFeeOverride:500},
+      {id:'Z-D-118',      name:'高級滑桿', model:'Z-D-118', price:1600, note:'65.8cm', installFeeOverride:500},
+      {id:'Z-TAP-518212', name:'高級滑桿', model:'Z-TAP-518212', price:1800, note:'66cm', installFeeOverride:500},
+      {id:'Z-D-212',      name:'高級滑桿', model:'Z-D-212', price:1600, note:'65.8cm', installFeeOverride:500},
       // 蓮蓬頭
-      {id:'Z-H-88',       name:'蓮蓬頭', model:'Z-H-88', price:1600},
+      {id:'Z-H-88',       name:'蓮蓬頭', model:'Z-H-88', price:1600, installFeeOverride:500},
       // 沖洗器
-      {id:'Z-WP-900',     name:'沖洗器', model:'Z-WP-900', price:1500},
-      {id:'Z-WP-1100',    name:'沖洗器', model:'Z-WP-1100', price:1300},
-      {id:'Z-WP-1400',    name:'沖洗器', model:'Z-WP-1400', price:2400},
-      {id:'Z-TAP-535008', name:'沖洗器', model:'Z-TAP-535008', price:1200},
+      {id:'Z-WP-900',     name:'沖洗器', model:'Z-WP-900', price:1500, installFeeOverride:500},
+      {id:'Z-WP-1100',    name:'沖洗器', model:'Z-WP-1100', price:1300, installFeeOverride:500},
+      {id:'Z-WP-1400',    name:'沖洗器', model:'Z-WP-1400', price:2400, installFeeOverride:500},
+      {id:'Z-TAP-535008', name:'沖洗器', model:'Z-TAP-535008', price:1200, installFeeOverride:500},
     ]
   },
   {
@@ -1119,18 +1317,18 @@ const BATH_CATEGORIES = [
     items: [
       // 安全扶手
       {id:'ET-GB100-50',    name:'安全扶手', model:'ET-GB100-50', price:2000},
-      {id:'ET-SB100-70',    name:'安全扶手', model:'ET-SB100-70', price:8500},
-      {id:'ET-GB400-40x60', name:'安全扶手', model:'ET-GB400-40x60', price:3600},
-      {id:'ET-GB500-40x60', name:'安全扶手', model:'ET-GB500-40x60', price:3700},
+      {id:'ET-SB100-70',    name:'安全扶手', model:'ET-SB100-70', price:8500, installFeeOverride:1500},
+      {id:'ET-GB400-40x60', name:'安全扶手', model:'ET-GB400-40x60', price:3600, installFeeOverride:1500},
+      {id:'ET-GB500-40x60', name:'安全扶手', model:'ET-GB500-40x60', price:3700, installFeeOverride:1500},
       // 百變扶手
       {id:'ET-AD-A0001',    name:'百變扶手(標準段)', model:'ET-AD-A0001', price:700},
       {id:'ET-AD-A0001L',   name:'百變扶手(加長段)', model:'ET-AD-A0001L', price:700},
       // 上翻安全扶手
       {id:'ET-8925-75',     name:'上翻安全扶手', model:'ET-8925-75', price:3800},
-      {id:'ET-8917G-75',    name:'上翻安全扶手(豪華版)', model:'ET-8917G-75', price:4800},
+      {id:'ET-8917G-75',    name:'上翻安全扶手(豪華版)', model:'ET-8917G-75', price:4800, installFeeOverride:1500},
       // 馬桶安全扶手
       {id:'ET-AD-A0003W',   name:'馬桶安全扶手(不銹鋼)', model:'ET-AD-A0003W', price:7200},
-      {id:'ET-AD-A0002',    name:'鋁合金活動扶手', model:'ET-AD-A0002', price:12000},
+      {id:'ET-AD-A0002',    name:'鋁合金活動扶手', model:'ET-AD-A0002', price:12000, installFeeOverride:1500},
       // 淋浴椅
       {id:'ET-8889',        name:'上翻淋浴椅', model:'ET-8889', price:3000, installFeeOverride:1000},
       {id:'ET-SB007Q',      name:'折疊淋浴椅', model:'ET-SB007Q', price:9000, installFeeOverride:1000},
@@ -2018,16 +2216,19 @@ const PRODUCT_EXTRAS={
   h5248b:{glass:'8',stdHandle:'ET-639-S-BB'},
   h5488:{glass:'8',noHandle:true},   // 特殊標配方管把手，不可換款
   // 皇冠無框
-  h5024:{glass:'8',stdHandle:'ET-624B-S',stdNote:'5100 標配為直桿 ET-628-SS，同為 $1,300'},
+  h5024:{glass:'8',stdHandle:'ET-624B-S'},
+  h5100:{glass:'8',stdHandle:'ET-628-SS'},
   h5300:{glass:'8',stdHandle:'ET-628-SS'}, h5700:{glass:'8',stdHandle:'ET-624B-S'},
   h5800:{glass:'8',stdHandle:'ET-624B-S'}, h5900:{glass:'8',stdHandle:'ET-PB039-S'},
   h6800:{glass:'8',stdHandle:'ET-628-SS'},
   h5588:{glass:'8',stdHandle:'ET-PB6015-BB'},
   h5198:{stdHandle:'ET-624B-S',glassNo10:true}, h8000:{stdHandle:'ET-624B-S-BB',glassNo10:true},
-  h5024b:{glass:'8',stdHandle:'ET-624B-S-BB',stdNote:'5100B 標配為直桿 ET-PB039-S-BB，同為 $1,800'},
+  h5024b:{glass:'8',stdHandle:'ET-624B-S-BB'},
+  h5100b:{glass:'8',stdHandle:'ET-PB039-S-BB'},
   h5800b:{glass:'8',stdHandle:'ET-624B-S-BB'},
   // 鍍鈦：牌價本 p.09 只列「ET-624B-S 換 T型 ET-639-S 加 1,800」，其他另行報價
   h5024ti:{glass:'8',stdHandle:'ET-624B-S',handleFixed:[{id:'ET-639-S',label:'T型把手 ET-639-S（鍍鈦）',add:1800}]},
+  h5100ti:{glass:'8',stdHandle:'ET-624B-S',handleFixed:[{id:'ET-639-S',label:'T型把手 ET-639-S（鍍鈦）',add:1800}]},
 };
 PRODUCTS.forEach(p=>Object.assign(p,PRODUCT_EXTRAS[p.id]||{}));
 
