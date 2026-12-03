@@ -199,6 +199,14 @@ input[type=number]:disabled{color:var(--muted);font-size:13px;background:var(--c
 .bath-sum-row{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid var(--cream-d);color:var(--text)}
 .bath-sum-row:last-child{border-bottom:none}
 .bath-sum-total{display:flex;justify-content:space-between;font-size:16px;font-weight:700;color:var(--navy);padding-top:10px;margin-top:4px;border-top:2px solid var(--navy)}
+.bath-opt{margin-bottom:10px;padding-bottom:10px;border-bottom:1px dashed var(--border)}
+.bath-opt-lbl{font-size:12px;color:var(--muted);margin-bottom:6px}
+.bs-sub{display:block;font-size:10.5px;color:var(--muted)}
+.bath-inst-row{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);padding:2px 0 6px 4px;border-bottom:1px solid var(--cream-d);cursor:pointer}
+.bath-inst-row input{width:15px;height:15px;accent-color:var(--navy);margin:0}
+.bath-inst-row span{margin-left:auto}
+.bath-inst-row.off{opacity:.6}
+.bs-fee{font-weight:500}
 .bath-clear-btn{background:none;border:1.5px solid var(--border);border-radius:8px;padding:7px 14px;font-size:12px;color:var(--muted);cursor:pointer;font-family:inherit;margin-top:10px;width:100%}
 /* ── Toast ── */
 .toast{position:fixed;bottom:calc(80px + var(--safe-bottom));left:50%;transform:translateX(-50%) translateY(20px);background:rgba(26,39,68,.92);color:white;padding:9px 20px;border-radius:20px;font-size:13px;white-space:nowrap;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:999}
@@ -1347,7 +1355,15 @@ const BATH_CATEGORIES = [
 
 // bathCart: { itemId: {qty, price, name, model, catId} }
 let bathCart = {};
-let bathDiscount = 100; // 衛浴設備固定不打折（安裝費不折），牌價部分先保持100
+// 衛浴折扣（只打在產品牌價；安裝、拆除、運棄不打折）與各項是否含安裝
+let bathDiscount = 100, bathDealer = false, bathNoInstall = {};
+const BATH_DISCOUNTS = [100,95,92,88,85];
+function bathRate(){ return bathDiscount/100; }
+function bathUnitPrice(v){ return Math.round(v.price*bathRate()); }
+function bathBaseFee(v,cat){ return v.installFeeOverride !== undefined ? v.installFeeOverride : cat.installFee; }
+function bathItemFee(id,v,cat){ return bathNoInstall[id] ? 0 : (bathBaseFee(v,cat)||0); }
+function bathSetDiscount(d,dealer){ bathDiscount=d; bathDealer=!!dealer; renderBathSummary(); }
+function bathToggleInstall(id){ if(bathNoInstall[id]) delete bathNoInstall[id]; else bathNoInstall[id]=true; renderBathSummary(); }
 // toiletRemoval: { itemId: {removeOld: bool, haul: bool} }
 let toiletRemoval = {};
 
@@ -1463,7 +1479,9 @@ function renderBathSummary(){
   const body = document.getElementById('bathSummaryBody');
   if(!Object.keys(bathCart).length){ sec.style.display='none'; return; }
   sec.style.display = 'block';
-  let html = '';
+  let html = '<div class="bath-opt"><div class="bath-opt-lbl">折扣（只打在產品，安裝費不打折）</div><div class="presets">'
+    + BATH_DISCOUNTS.map(d=>`<button class="preset-btn${!bathDealer&&bathDiscount===d?' active':''}" onclick="bathSetDiscount(${d})">${d===100?'不打折':d+'折'}</button>`).join('')
+    + `<button class="preset-btn${bathDealer?' active':''}" onclick="bathSetDiscount(60,true)">經銷價（6折）</button></div></div>`;
   let grandTotal = 0;
 
   BATH_CATEGORIES.forEach(cat=>{
@@ -1475,9 +1493,8 @@ function renderBathSummary(){
     let removalFee = 0;
     let haulFee = 0;
     catItems.forEach(([id,v])=>{
-      catProductTotal += v.price * v.qty;
-      const fee = v.installFeeOverride !== undefined ? v.installFeeOverride : cat.installFee;
-      installFeeTotal += fee * v.qty;
+      catProductTotal += bathUnitPrice(v) * v.qty;
+      installFeeTotal += bathItemFee(id,v,cat) * v.qty;
       const rr = REMOVAL_RULES[cat.id];
       if(rr && toiletRemoval[id]){
         if(toiletRemoval[id].removeOld && rr.remove) removalFee += rr.remove * v.qty;
@@ -1486,9 +1503,15 @@ function renderBathSummary(){
     });
     const catTotal = catProductTotal + installFeeTotal + removalFee + haulFee;
     catItems.forEach(([id,v])=>{
-      html += `<div class="bath-sum-row"><span>${v.name} ${v.model} ×${v.qty}</span><span>${fmt(v.price*v.qty)}</span></div>`;
+      const disc = bathDiscount<100 ? `<small class="bs-sub">牌價 ${fmt(v.price)}${v.qty>1?' ×'+v.qty:''}・${bathDealer?'經銷價':bathDiscount+'折'}</small>` : '';
+      html += `<div class="bath-sum-row"><span>${v.name} ${v.model} ×${v.qty}${disc}</span><span>${fmt(bathUnitPrice(v)*v.qty)}</span></div>`;
+      const base = bathBaseFee(v,cat)||0;
+      if(base>0){
+        const on = !bathNoInstall[id];
+        html += `<label class="bath-inst-row${on?'':' off'}"><input type="checkbox" ${on?'checked':''} onchange="bathToggleInstall('${id}')"> 安裝 ${fmt(base)}${v.qty>1?' ×'+v.qty:''}<span>${on?fmt(base*v.qty):'不含'}</span></label>`;
+      }
     });
-    html += `<div class="bath-sum-row"><span>安裝費</span><span>${fmt(installFeeTotal)}</span></div>`;
+    html += `<div class="bath-sum-row bs-fee"><span>安裝費小計（不打折）</span><span>${fmt(installFeeTotal)}</span></div>`;
     if(removalFee) html += `<div class="bath-sum-row"><span>拆除舊${REMOVAL_RULES[cat.id].what}</span><span>${fmt(removalFee)}</span></div>`;
     if(haulFee) html += `<div class="bath-sum-row"><span>舊${REMOVAL_RULES[cat.id].what}運棄</span><span>${fmt(haulFee)}</span></div>`;
     grandTotal += catTotal;
@@ -1502,6 +1525,7 @@ function renderBathSummary(){
 function bathClearAll(){
   bathCart = {};
   toiletRemoval = {};
+  bathNoInstall = {};
   renderBathTab();
 }
 
@@ -2669,9 +2693,9 @@ body.embed .btn-copy{padding:12px 11px}
       Object.keys(bathCart).forEach(function(id){
         var v = bathCart[id];
         if(v.catId !== cat.id) return;
-        var fee = v.installFeeOverride !== undefined ? v.installFeeOverride : cat.installFee;
-        items.push({name:v.name+' '+v.model, specW:'', specH:'', qty:v.qty, price:v.price+(fee||0),
-                    note: fee ? '含安裝' : '', photo: BATH_PHOTOS.has(id) ? absUrl('bath_imgs/'+id+'.jpg') : null});
+        var fee = bathItemFee(id, v, cat);
+        items.push({name:v.name+' '+v.model, specW:'', specH:'', qty:v.qty, price:bathUnitPrice(v)+fee,
+                    note: fee ? '含基本安裝' : (bathNoInstall[id] ? '不含安裝' : ''), photo: BATH_PHOTOS.has(id) ? absUrl('bath_imgs/'+id+'.jpg') : null});
         var rr = REMOVAL_RULES[cat.id];
         if(rr && toiletRemoval[id]){
           if(toiletRemoval[id].removeOld && rr.remove) addRm('拆除舊'+rr.what, v.qty, rr.remove);
