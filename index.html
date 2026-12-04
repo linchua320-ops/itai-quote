@@ -2653,6 +2653,23 @@ body.embed .btn-copy{padding:12px 11px}
     var spec = item.variant.path.concat(item.color?[item.color.label]:[],[item.size.label]).join('／');
     var sep = filmSeparate();
     var doorPrice = 0, extras = [], hasFilm = false, handleNotes = [];
+    // 訂單文字用的明細（拉門／安裝費／丈量／防爆膜／把手差價…），報價單端會整理成一段
+    var bd = [], group = 'g' + Date.now().toString(36);
+    function bdAdd(label, amt){
+      if(!amt) return;
+      var last = bd[bd.length-1];
+      if(last && last.label === label) last.amount += amt; else bd.push({label:label, amount:amt});
+    }
+    function bdLabel(l){
+      if(l.cls === 'disc') return '拉門';
+      if(/^安裝費/.test(l.label)) return '安裝費';
+      if(/^丈量費/.test(l.label)) return '丈量';
+      if(/^防爆貼膜/.test(l.label)) return q.film.name + '防爆膜';
+      var h = l.label.match(/^把手\s+(\S+)/); if(h) return '把手換' + h[1] + '補差價';
+      if(/^門檻/.test(l.label)) return '門檻';
+      return cleanLabel(l.label).replace(/（[^）]*）/g,'').trim();
+    }
+    q.lines.forEach(function(l){ if(!l.info && l.amount) bdAdd(bdLabel(l), l.amount); });
     q.lines.forEach(function(l){
       if(l.info) return;
       if(l.cls === 'disc'){ doorPrice += l.amount||0; return; }
@@ -2675,12 +2692,14 @@ body.embed .btn-copy{padding:12px 11px}
       name: dispName(p) + ' ' + spec,
       specW: q.w ? String(q.w) : '', specH: q.h ? String(q.h) : '',
       qty: 1, price: doorPrice, note: notes.join('、'),
-      photo: p.img ? absUrl(p.img) : null
-    }].concat(extras);
+      photo: p.img ? absUrl(p.img) : null,
+      breakdown: bd, group: group
+    }].concat(extras.map(function(x){ x.group = group; return x; }));
     var sum = items.reduce(function(s,it){ return s + it.price*it.qty; }, 0);
     if(sum !== q.total){   // 保險：金額對不上就整筆合併成一列，確保報價單金額與試算一致
       items = [{name:items[0].name, specW:items[0].specW, specH:items[0].specH, qty:1, price:q.total,
-                note:notes.concat(extras.map(function(x){ return x.name; })).join('、'), photo:items[0].photo}];
+                note:notes.concat(extras.map(function(x){ return x.name; })).join('、'), photo:items[0].photo,
+                breakdown: bd, group: group}];
     }
     send(items);
   };
@@ -2694,7 +2713,7 @@ body.embed .btn-copy{padding:12px 11px}
         var v = bathCart[id];
         if(v.catId !== cat.id) return;
         var fee = bathItemFee(id, v, cat);
-        items.push({name:v.name+' '+v.model, specW:'', specH:'', qty:v.qty, price:bathUnitPrice(v)+fee,
+        items.push({name:v.name+' '+v.model, specW:'', specH:'', qty:v.qty, price:bathUnitPrice(v)+fee, install:fee,
                     note: fee ? '含基本安裝' : (bathNoInstall[id] ? '不含安裝' : ''), photo: BATH_PHOTOS.has(id) ? absUrl('bath_imgs/'+id+'.jpg') : null});
         var rr = REMOVAL_RULES[cat.id];
         if(rr && toiletRemoval[id]){
