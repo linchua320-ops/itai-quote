@@ -207,10 +207,27 @@ input[type=number]:disabled{color:var(--muted);font-size:13px;background:var(--c
 .bath-inst-row span{margin-left:auto}
 .bath-inst-row.off{opacity:.6}
 .bs-fee{font-weight:500}
-.bath-disc-custom{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--navy)}
-.bath-disc-custom input{width:86px;padding:6px 9px;border:1.5px solid var(--border);border-radius:20px;font-size:16px;font-family:inherit;color:var(--navy);background:var(--cream);text-align:center}
-.bath-disc-custom.on input{border-color:var(--navy);background:white;font-weight:700}
-.bath-disc-custom span{font-size:11px;color:var(--muted);margin-left:4px}
+.bd-panel{background:var(--cream);border:1.5px solid var(--border);border-radius:12px;padding:12px;margin-bottom:12px}
+.bd-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.bd-ttl{font-size:14px;font-weight:700;color:var(--navy)}
+.bd-sub{font-size:10.5px;color:var(--muted);margin-top:2px}
+.bd-now{margin-left:auto;font-family:'Noto Serif TC',serif;font-size:22px;font-weight:700;color:var(--muted);white-space:nowrap}
+.bd-now.on{color:var(--navy)}
+.bd-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.bd-chip{min-height:44px;border:1.5px solid var(--border);border-radius:10px;background:white;color:var(--navy);font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px}
+.bd-chip b{font-size:14px;font-weight:600}
+.bd-chip small{font-size:10px;color:var(--muted)}
+.bd-chip.on{background:var(--navy);border-color:var(--navy);color:white}
+.bd-chip.on small{color:rgba(255,255,255,.75)}
+.bd-custom{display:flex;align-items:center;gap:6px;margin-top:8px;border:1.5px solid var(--border);border-radius:10px;background:white;padding:4px 4px 4px 12px}
+.bd-custom.on{border-color:var(--navy)}
+.bd-custom span{font-size:12px;color:var(--muted);white-space:nowrap}
+.bd-custom input{flex:1;min-width:0;border:none;outline:none;font-size:16px;font-family:inherit;color:var(--navy);background:none;padding:8px 4px}
+.bd-custom.on input{font-weight:700}
+.bd-custom button{border:none;border-radius:8px;background:var(--gold);color:var(--navy);font-weight:700;font-family:inherit;font-size:13px;padding:0 16px;min-height:38px;cursor:pointer}
+.bd-eff{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-top:10px;padding-top:9px;border-top:1px dashed var(--border);font-size:12px;color:var(--muted)}
+.bd-eff b{font-size:15px;color:var(--navy)}
+.bd-save{margin-left:auto;color:#b23a2b;font-weight:600}
 .bath-text-btn{display:block;width:100%;margin-top:12px;padding:12px;border:none;border-radius:10px;background:var(--gold);color:var(--navy);font-size:14px;font-weight:700;font-family:inherit;cursor:pointer}
 #bathTextModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9998;align-items:center;justify-content:center;padding:16px}
 .btm-box{background:white;border-radius:14px;width:100%;max-width:440px;max-height:92vh;display:flex;flex-direction:column;padding:14px;gap:8px}
@@ -1503,12 +1520,23 @@ function renderBathSummary(){
   const body = document.getElementById('bathSummaryBody');
   if(!Object.keys(bathCart).length){ sec.style.display='none'; return; }
   sec.style.display = 'block';
-  let html = '<div class="bath-opt"><div class="bath-opt-lbl">折扣（只打在產品，安裝費不打折）</div><div class="presets">'
-    + BATH_DISCOUNTS.map(d=>`<button class="preset-btn${!bathDealer&&bathDiscount===d?' active':''}" onclick="bathSetDiscount(${d})">${d===100?'不打折':d+'折'}</button>`).join('')
-    + `<button class="preset-btn${bathDealer?' active':''}" onclick="bathSetDiscount(60,true)">經銷價（6折）</button></div>`
-    + (()=>{ const custom=!bathDealer&&!BATH_DISCOUNTS.includes(bathDiscount);
-        return `<div class="bath-disc-custom${custom?' on':''}">自訂折數 <input type="text" inputmode="decimal" placeholder="例 9 或 78" value="${custom?bathDiscount:''}" onchange="bathCustomDiscount(this.value)" onkeydown="if(event.key==='Enter')this.blur()"> 折${custom?`<span>目前：${bathDiscText()}</span>`:''}</div>`; })()
-    + `</div>`;
+  // 折數面板：目前折數大字＋常用折數格＋自訂輸入＋牌價→折後
+  const custom=!bathDealer&&!BATH_DISCOUNTS.includes(bathDiscount);
+  let listSum=0, netSum=0;
+  Object.values(bathCart).forEach(v=>{ listSum+=v.price*v.qty; netSum+=bathUnitPrice(v)*v.qty; });
+  const chip=(label,sub,on,fn)=>`<button class="bd-chip${on?' on':''}" onclick="${fn}"><b>${label}</b>${sub?`<small>${sub}</small>`:''}</button>`;
+  let html = `<div class="bd-panel">
+    <div class="bd-top"><div><div class="bd-ttl">產品折數</div><div class="bd-sub">只打在產品，安裝／拆除／運棄不打折</div></div>
+      <div class="bd-now${bathDiscount<100?' on':''}">${bathDealer?'經銷6折':bathDiscText()}</div></div>
+    <div class="bd-grid">`
+    + BATH_DISCOUNTS.map(d=>chip(d===100?'不打折':bathDiscText(d),'',!bathDealer&&bathDiscount===d,`bathSetDiscount(${d})`)).join('')
+    + chip('經銷價','6折',bathDealer,'bathSetDiscount(60,true)')
+    + `</div>
+    <div class="bd-custom${custom?' on':''}"><span>自訂</span>
+      <input id="bdInput" type="text" inputmode="decimal" placeholder="輸入折數，例 9、78、8.5" value="${custom?bathDiscount:''}" onkeydown="if(event.key==='Enter'){bathCustomDiscount(this.value)}">
+      <button onclick="bathCustomDiscount(document.getElementById('bdInput').value)">套用</button></div>
+    ${bathDiscount<100?`<div class="bd-eff"><span>產品牌價 <s>${fmt(listSum)}</s></span><span>折後 <b>${fmt(netSum)}</b></span><span class="bd-save">省 ${fmt(listSum-netSum)}</span></div>`:''}
+  </div>`;
   let grandTotal = 0;
 
   BATH_CATEGORIES.forEach(cat=>{
@@ -1558,28 +1586,25 @@ function bathTextQuote(){
   BATH_CATEGORIES.forEach(cat=>{
     Object.entries(bathCart).filter(([id,v])=>v.catId===cat.id).forEach(([id,v])=>{
       n++;
-      const up=bathUnitPrice(v), sub=up*v.qty;
-      prod+=sub;
-      t+=`${n}. ${v.name} ${v.model}\n`;
-      if(bathDiscount<100) t+=`   牌價 ${fmt(v.price)}・${bathDiscLabel()} → ${fmt(up)} × ${v.qty} = ${fmt(sub)}\n`;
-      else t+=`   ${fmt(up)} × ${v.qty} = ${fmt(sub)}\n`;
+      const sub=bathUnitPrice(v)*v.qty; prod+=sub;
+      t+=`${n}. ${v.name} ${v.model} ×${v.qty}：${fmt(sub)}\n`;
       const base=bathBaseFee(v,cat)||0;
       if(base>0){
-        if(bathNoInstall[id]) t+=`   不含安裝\n`;
-        else { const f=base*v.qty; inst+=f; t+=`   安裝費 ${fmt(base)} × ${v.qty} = ${fmt(f)}\n`; }
+        if(bathNoInstall[id]) t+=`　（不含安裝）\n`;
+        else { const f=base*v.qty; inst+=f; t+=`　安裝費：${fmt(f)}\n`; }
       }
       const rr=REMOVAL_RULES[cat.id];
       if(rr&&toiletRemoval[id]){
-        if(toiletRemoval[id].removeOld&&rr.remove){ const f=rr.remove*v.qty; rmv+=f; t+=`   拆除舊${rr.what} ${fmt(rr.remove)} × ${v.qty} = ${fmt(f)}\n`; }
-        if(toiletRemoval[id].haul&&rr.haul){ const f=rr.haul*v.qty; rmv+=f; t+=`   舊${rr.what}運棄 ${fmt(rr.haul)} × ${v.qty} = ${fmt(f)}\n`; }
+        if(toiletRemoval[id].removeOld&&rr.remove){ const f=rr.remove*v.qty; rmv+=f; t+=`　拆除舊${rr.what}：${fmt(f)}\n`; }
+        if(toiletRemoval[id].haul&&rr.haul){ const f=rr.haul*v.qty; rmv+=f; t+=`　舊${rr.what}運棄：${fmt(f)}\n`; }
       }
     });
   });
-  t+=`${L}\n產品小計：${fmt(prod)}${bathDiscount<100?`（${bathDiscLabel()}）`:''}\n`;
-  if(inst) t+=`安裝費小計：${fmt(inst)}\n`;
+  t+=`${L}\n產品總計：${fmt(prod)}\n`;
+  if(inst) t+=`安裝費：${fmt(inst)}\n`;
   if(rmv) t+=`拆除／運棄：${fmt(rmv)}\n`;
-  t+=`合計：${fmt(prod+inst+rmv)}\n${L}\n`;
-  t+=`※ 以上含稅，安裝、拆除、運棄費用不打折\n※ 初步估算，實際以現場丈量為準\n📞 0800-042-111`;
+  t+=`合計：${fmt(prod+inst+rmv)}（含稅）\n${L}\n`;
+  t+=`※ 實際以現場丈量為準\n📞 0800-042-111`;
   return t;
 }
 function bathShowTextQuote(){
