@@ -565,6 +565,13 @@ select:focus{border-color:var(--gold)}
           <div id="bathAssistGrid" class="bath-grid"></div>
         </div>
       </div>
+      <div class="section">
+        <div class="section-hdr"><div class="snum">🏠</div><div class="stitle">整體衛浴・浴室門・底盤</div></div>
+        <div class="section-body">
+          <div class="bath-note" id="bathUnitNote">整體衛浴含進水組＋排水組＋插座1~2＋崁燈1~2｜內裝衛浴安裝費依品項另計｜開窗費、搬運費（不打折）請另外加選｜吊車、花東及山區另議</div>
+          <div id="bathUnitGrid" class="bath-grid"></div>
+        </div>
+      </div>
       <div class="section" id="bathShoeSection" style="display:none">
         <div class="section-hdr"><div class="snum">👟</div><div class="stitle">旋轉鞋架<span class="new-tag">2027新品</span></div></div>
         <div class="section-body">
@@ -1398,6 +1405,53 @@ const BATH_CATEGORIES = [
     ]
   },
   {
+    // 整體衛浴・浴室門・底盤（現行牌價 p.25–26；2027 新牌價整組換成 PB2027_BATH_REPLACE.unitbath）
+    id: 'unitbath',
+    gridId: 'bathUnitGrid',
+    installFee: 0,
+    items: [
+      // 整體衛浴《壁板：SMC材質》（牌價本 p.25）
+      {id:'UB-EJM0912T', name:'整體衛浴 廁所區', model:'EJM0912T', price:138000, installFeeOverride:30000},
+      {id:'UB-EJM0915T', name:'整體衛浴 廁所區', model:'EJM0915T', price:147000, installFeeOverride:30000},
+      {id:'UB-ELM1116', name:'整體衛浴 SMC', model:'ELM1116', price:140000, installFeeOverride:30000},
+      {id:'UB-EEM1220', name:'整體衛浴 SMC', model:'EEM1220', price:166000, installFeeOverride:30000},
+      {id:'UB-ELM1420', name:'整體衛浴 SMC', model:'ELM1420', price:163000, installFeeOverride:30000},
+      {id:'UB-ELM1616', name:'整體衛浴 SMC', model:'ELM1616', price:165000, installFeeOverride:30000},
+      {id:'UB-EJM1618', name:'整體衛浴 SMC', model:'EJM1618', price:181000, installFeeOverride:30000},
+      {id:'UB-ELM1624', name:'整體衛浴 SMC', model:'ELM1624', price:200000, installFeeOverride:30000},
+      {id:'UB-ENM2020', name:'整體衛浴 SMC', model:'ENM2020', price:218000, installFeeOverride:30000},
+      // 《壁板：磁磚材質》
+      {id:'UB-EXP1418', name:'整體衛浴 磁磚款', model:'EXP1418', price:280000, installFeeOverride:40000},
+      {id:'UB-EXP1424', name:'整體衛浴 磁磚款', model:'EXP1424', price:290000, installFeeOverride:40000},
+      {id:'UB-EXP1518', name:'整體衛浴 磁磚款', model:'EXP1518', price:280000, installFeeOverride:40000},
+      {id:'UB-EXP1524', name:'整體衛浴 磁磚款', model:'EXP1524', price:300000, installFeeOverride:40000},
+      {id:'UB-EXP1618', name:'整體衛浴 磁磚款', model:'EXP1618', price:290000, installFeeOverride:40000},
+      {id:'UB-EXP1624', name:'整體衛浴 磁磚款', model:'EXP1624', price:310000, installFeeOverride:40000},
+      // 《壁板：鋼板材質》
+      {id:'UB-UBS1218', name:'整體衛浴 鋼板', model:'UBS1218', price:370000, installFeeOverride:30000},
+      {id:'UB-UBS1418', name:'整體衛浴 鋼板', model:'UBS1418', price:390000, installFeeOverride:30000},
+      // 浴室門（p.26，選配）
+      {id:'EUB-ALDLI31', name:'全鋁浴室門 左開', model:'EUB-ALDLI31', price:14300, installFeeOverride:2000, note:'三彩布紋白框・外看鉸鏈在左'},
+      {id:'EUB-ALDRI31', name:'全鋁浴室門 右開', model:'EUB-ALDRI31', price:14300, installFeeOverride:2000, note:'三彩布紋白框・外看鉸鏈在右'},
+      {id:'EUB-SD936FB70', name:'南亞浴廁發泡框 寬70cm', model:'EUB-SD936FB70', price:15700, installFeeOverride:2000, note:'色水013'},
+      {id:'EUB-SDSMC00P70', name:'南亞SMC平板浴廁門 寬70cm', model:'EUB-SDSMC00P70', price:15700, installFeeOverride:2000, note:'含通風孔・色水004'},
+      {id:'EUB-SD936FB80', name:'浴廁發泡框 寬80cm', model:'EUB-SD936FB80', price:15900, installFeeOverride:2000},
+      {id:'EUB-SDSMC00P80', name:'SMC平板浴廁門 寬80cm', model:'EUB-SDSMC00P80', price:15900, installFeeOverride:2000, note:'含通風孔'},
+      // 淋浴房底盤（p.26）
+      {id:'EST0815WA', name:'淋浴房底盤', model:'EST0815WA', price:36000, installFeeOverride:6000},
+      {id:'EST0915WA', name:'淋浴房底盤', model:'EST0915WA', price:37000, installFeeOverride:6000},
+      {id:'EST0915W',  name:'淋浴房底盤', model:'EST0915W',  price:39000, installFeeOverride:6000},
+      {id:'EST0815W',  name:'淋浴房底盤', model:'EST0815W',  price:37000, installFeeOverride:6000},
+      {id:'EST0812W',  name:'淋浴房底盤', model:'EST0812W',  price:32000, installFeeOverride:6000},
+      {id:'EST0912W',  name:'淋浴房底盤', model:'EST0912W',  price:33000, installFeeOverride:6000},
+      // 另計費用（不打折）
+      {id:'UB-WIN-SMC', name:'開窗費（SMC材質・每窗）', model:'', price:1600, installFeeOverride:0, noDisc:true},
+      {id:'UB-WIN-STEEL', name:'開窗費（鋼板材質・每窗）', model:'', price:2500, installFeeOverride:0, noDisc:true},
+      {id:'UB-CARRY', name:'整體衛浴無電梯搬運（每層樓）', model:'', price:500, installFeeOverride:0, noDisc:true, note:'二樓以上無法使用電梯'},
+      {id:'UB-CARRY-PAN', name:'底盤無電梯搬運（每層樓）', model:'', price:300, installFeeOverride:0, noDisc:true, note:'二樓以上無法使用電梯'},
+    ]
+  },
+  {
     // 旋轉鞋架：2027 牌價本新增，現行牌價沒有此分類（品項由 2027 新牌價帶入）
     id: 'shoerack',
     gridId: 'bathShoeGrid',
@@ -1412,7 +1466,7 @@ let bathCart = {};
 let bathDiscount = 100, bathDealer = false, bathNoInstall = {};
 const BATH_DISCOUNTS = [100,95,92,88,85];
 function bathRate(){ return bathDiscount/100; }
-function bathUnitPrice(v){ return Math.round(v.price*bathRate()); }
+function bathUnitPrice(v){ return v.noDisc ? v.price : Math.round(v.price*bathRate()); }
 function bathBaseFee(v,cat){ return v.installFeeOverride !== undefined ? v.installFeeOverride : cat.installFee; }
 function bathItemFee(id,v,cat){ return bathNoInstall[id] ? 0 : (bathBaseFee(v,cat)||0); }
 function bathSetDiscount(d,dealer){ bathDiscount=d; bathDealer=!!dealer; renderBathSummary(); }
@@ -1499,8 +1553,8 @@ function renderBathTab(){
         <div class="bath-item-cb">${qty>0?'✓':''}</div>
         <div class="bath-item-info">
           <div class="bath-item-name">${item.name}${item.isNew?'<span class="new-tag">新品</span>':''}</div>
-          <div class="bath-item-model">${item.model}${item.note?' · '+item.note:''}</div>
-          <div class="bath-item-installfee">${cat.id==='shoerack'?'安裝另行報價':`安裝費 ${fmt(installFee)}/組`}</div>
+          <div class="bath-item-model">${[item.model,item.note].filter(Boolean).join(' · ')}</div>
+          <div class="bath-item-installfee">${cat.id==='shoerack'?'安裝另行報價':(cat.id==='unitbath'&&!installFee)?(item.noDisc?'外加費用・不打折':''):`安裝費 ${fmt(installFee)}/組`}</div>
           ${qty>0?`<div class="bath-qty-row">
             <button class="bath-qty-btn" onclick="bathQty('${item.id}','${cat.id}',-1,event)">－</button>
             <span class="bath-qty-num">${qty}</span>
@@ -1521,7 +1575,7 @@ function bathToggle(itemId, catId, item){
     delete bathCart[itemId];
     delete toiletRemoval[itemId];
   } else {
-    bathCart[itemId] = {qty:1, price:item.price, name:item.name, model:item.model, catId:catId, installFeeOverride:item.installFeeOverride};
+    bathCart[itemId] = {qty:1, price:item.price, name:item.name, model:item.model, catId:catId, installFeeOverride:item.installFeeOverride, noDisc:!!item.noDisc};
   }
   renderBathTab();
 }
@@ -1583,7 +1637,7 @@ function renderBathSummary(){
     });
     const catTotal = catProductTotal + installFeeTotal + removalFee + haulFee;
     catItems.forEach(([id,v])=>{
-      const disc = bathDiscount<100 ? `<small class="bs-sub">牌價 ${fmt(v.price)}${v.qty>1?' ×'+v.qty:''}・${bathDiscLabel()}</small>` : '';
+      const disc = (bathDiscount<100 && !v.noDisc) ? `<small class="bs-sub">牌價 ${fmt(v.price)}${v.qty>1?' ×'+v.qty:''}・${bathDiscLabel()}</small>` : '';
       html += `<div class="bath-sum-row"><span>${v.name} ${v.model} ×${v.qty}${disc}</span><span>${fmt(bathUnitPrice(v)*v.qty)}</span></div>`;
       const base = bathBaseFee(v,cat)||0;
       if(base>0){
@@ -1612,7 +1666,7 @@ function bathTextQuote(){
     Object.entries(bathCart).filter(([id,v])=>v.catId===cat.id).forEach(([id,v])=>{
       n++;
       const sub=bathUnitPrice(v)*v.qty; prod+=sub;
-      t+=`${n}. ${v.name} ${v.model} ×${v.qty}：${fmt(sub)}\n`;
+      t+=`${n}. ${v.name}${v.model?' '+v.model:''} ×${v.qty}：${fmt(sub)}\n`;
       const base=bathBaseFee(v,cat)||0;
       if(base>0){
         if(bathNoInstall[id]) t+=`　（不含安裝）\n`;
@@ -2877,6 +2931,78 @@ const PB2027_BATH_NEW = {
     {id:'ET-CAS-12', name:'12層旋轉鞋架', model:'ET-CAS-12', price:13600, note:'存鞋量48雙', isNew:true},
   ],
 };
+
+// 整體衛浴分類：2027 整組換成新牌價本 p.25–26 的內容
+const _ub=(id,name,model,price,inst,extra)=>Object.assign({id,name,model,price,installFeeOverride:inst},extra||{});
+const PB2027_BATH_REPLACE = {
+  unitbath:[
+    // 《壁板：SMC材質》 ◎售完改EQM系列
+    _ub('UB-EJM0912T','整體衛浴 EJM 標配鏡面','EJM0912T',138000,30000,{note:'◎售完改EQM系列'}),
+    _ub('UB-EJM0912T-T','底盤加貼磁磚','EJM0912T',50000,0),
+    _ub('UB-EJM0915T','整體衛浴 EJM 標配鏡面','EJM0915T',147000,30000,{note:'◎售完改EQM系列'}),
+    _ub('UB-EJM0915T-T','底盤加貼磁磚','EJM0915T',51000,0),
+    _ub('UB-EJM1618','整體衛浴 EJM 拼塊','EJM1618',183000,30000,{note:'◎售完改EQM系列'}),
+    _ub('UB-EJM1618-T','底盤加貼磁磚','EJM1618',56000,0),
+    _ub('UB-EQM1116-P','整體衛浴 EQM 皮紋','EQM1116',148000,30000),
+    _ub('UB-EQM1116-M','整體衛浴 EQM 鏡面','EQM1116',153000,30000),
+    _ub('UB-EQM1116-T','底盤加貼磁磚','EQM1116',52000,0),
+    _ub('UB-EQM1220-P','整體衛浴 EQM 皮紋','EQM1220',170000,30000),
+    _ub('UB-EQM1220-M','整體衛浴 EQM 鏡面','EQM1220',176000,30000),
+    _ub('UB-EQM1220-T','底盤加貼磁磚','EQM1220',53000,0),
+    _ub('UB-EQM1420-P','整體衛浴 EQM 皮紋','EQM1420',176000,30000),
+    _ub('UB-EQM1420-M','整體衛浴 EQM 鏡面','EQM1420',182000,30000),
+    _ub('UB-EQM1420-T','底盤加貼磁磚','EQM1420',56000,0),
+    _ub('UB-EQM1624-P','整體衛浴 EQM 皮紋','EQM1624',217000,30000),
+    _ub('UB-EQM1624-M','整體衛浴 EQM 鏡面','EQM1624',223000,30000),
+    _ub('UB-EQM1624-T','底盤加貼磁磚','EQM1624',58000,0),
+    _ub('UB-ELM1116','整體衛浴 ELM 拼塊','ELM1116',140000,30000,{note:'◎售完改EQM系列'}),
+    _ub('UB-ELM1116-T','底盤加貼磁磚','ELM1116',52000,0),
+    _ub('UB-ELM1420','整體衛浴 ELM 拼塊','ELM1420',165000,30000,{note:'◎售完改EQM系列'}),
+    _ub('UB-ELM1420-T','底盤加貼磁磚','ELM1420',56000,0),
+    _ub('UB-ENM2020-P','整體衛浴 ENM 皮紋','ENM2020',231000,30000),
+    _ub('UB-ENM2020-M','整體衛浴 ENM 鏡面','ENM2020',237000,30000),
+    _ub('UB-ENM2020-T','底盤加貼磁磚','ENM2020',60000,0),
+    _ub('UB-EEM1220','整體衛浴 EEM 拼塊','EEM1220',167000,30000,{note:'◎售完改EQM系列'}),
+    _ub('UB-EEM1220-T','底盤加貼磁磚','EEM1220',53000,0),
+    // 《壁板：磁磚材質》
+    _ub('UB-EXP1424','整體衛浴 磁磚款','EXP1424',290000,40000),
+    _ub('UB-EXP1624','整體衛浴 磁磚款','EXP1624',310000,40000),
+    // 《壁板：鋼板材質》
+    _ub('UB-UBS1218','整體衛浴 鋼板','UBS1218',370000,30000),
+    _ub('UB-UBS1418','整體衛浴 鋼板','UBS1418',390000,30000),
+    // 浴室門（選配）
+    _ub('EUB-ALDLI31','全鋁浴室門 左開','EUB-ALDLI31',14300,2000,{note:'三彩布紋白框・外看鉸鏈在左'}),
+    _ub('EUB-ALDRI31','全鋁浴室門 右開','EUB-ALDRI31',14300,2000,{note:'三彩布紋白框・外看鉸鏈在右'}),
+    _ub('EUB-SD936FB70N','南亞浴廁發泡框 寬70cm','EUB-SD936FB70N',15700,2000,{note:'色水013'}),
+    _ub('EUB-SDSMC00P70N','南亞SMC平板浴廁門 寬70cm','EUB-SDSMC00P70N',15700,2000,{note:'含通風孔・色水004'}),
+    _ub('EUB-SD936FB80','浴廁發泡框 寬80cm','EUB-SD936FB80',15900,2000),
+    _ub('EUB-SDSMC00P80','SMC平板浴廁門 寬80cm','EUB-SDSMC00P80',15900,2000,{note:'含通風孔'}),
+    // 簡易式底盤（整組＝底盤＋不鏽鋼支撐架＋整組配件 EST-AP05）
+    _ub('EST0812WE-SET','簡易式底盤 整組','EST0812WE',32000,6000,{note:'含支撐架 EST0812WE-1・配件 EST-AP05',isNew:true}),
+    _ub('EST0815WF-SET','簡易式底盤 整組','EST0815WF',35000,6000,{note:'含支撐架 EST0815WF-1・配件 EST-AP05',isNew:true}),
+    _ub('EST0912WE-SET','簡易式底盤 整組','EST0912WE',33000,6000,{note:'含支撐架 EST0912WE-1・配件 EST-AP05',isNew:true}),
+    _ub('EST0915WF-SET','簡易式底盤 整組','EST0915WF',37000,6000,{note:'含支撐架 EST0915WF-1・配件 EST-AP05',isNew:true}),
+    // 單購底盤（含 EST-AP06 直排地漏及踢腳線組；不提供安裝）
+    _ub('EST0812WE-ONLY','單購底盤（不含安裝）','EST0812WE＋EST-AP06',18700,0,{note:'不含支撐架，不提供安裝',isNew:true}),
+    _ub('EST0815WF-ONLY','單購底盤（不含安裝）','EST0815WF＋EST-AP06',20600,0,{note:'不含支撐架，不提供安裝',isNew:true}),
+    _ub('EST0912WE-ONLY','單購底盤（不含安裝）','EST0912WE＋EST-AP06',18300,0,{note:'不含支撐架，不提供安裝',isNew:true}),
+    _ub('EST0915WF-ONLY','單購底盤（不含安裝）','EST0915WF＋EST-AP06',22100,0,{note:'不含支撐架，不提供安裝',isNew:true}),
+    // 簡易式底盤 晶石板（2440×1220×5mm，不開鎖扣；不含結構膠）
+    _ub('EST-LC-0001','晶石板 魚肚白','EST-LC-0001',4800,0,{note:'每片・2440×1220×5mm',isNew:true}),
+    _ub('EST-LC-0002','晶石板 金絲銀縷','EST-LC-0002',4800,0,{note:'每片・2440×1220×5mm',isNew:true}),
+    _ub('EST-LC-0003','晶石板 摩根灰','EST-LC-0003',4800,0,{note:'每片・2440×1220×5mm',isNew:true}),
+    _ub('EST-LC-0004','晶石板 風之砂','EST-LC-0004',4800,0,{note:'每片・2440×1220×5mm',isNew:true}),
+    _ub('EST-LC-0005','晶石板 灰岩石','EST-LC-0005',4800,0,{note:'每片・2440×1220×5mm',isNew:true}),
+    _ub('EST-LC-0006','晶石板 莎安娜','EST-LC-0006',4800,0,{note:'每片・2440×1220×5mm',isNew:true}),
+    _ub('EST-LC-INST3','晶石板安裝費（三片內）','',5700,0,{noDisc:true,isNew:true}),
+    _ub('EST-LC-INSTP','晶石板安裝費（同時安裝底盤）','',4000,0,{noDisc:true,isNew:true}),
+    // 另計費用（不打折）
+    _ub('UB-WIN-SMC','開窗費（SMC材質・每窗）','',1600,0,{noDisc:true}),
+    _ub('UB-WIN-STEEL','開窗費（鋼板材質・每窗）','',2500,0,{noDisc:true}),
+    _ub('UB-CARRY','整體衛浴無電梯搬運（SMC・每層樓）','',500,0,{noDisc:true,note:'二樓以上無法使用電梯；鋼板款依現場另計'}),
+    _ub('UB-CARRY-PAN','底盤／晶石板無電梯搬運（每層樓）','',300,0,{noDisc:true,note:'二樓以上無法使用電梯'}),
+  ],
+};
 // 2027 牌價本頁面（牌價本分頁用）
 const PB_PAGES_2027=['封面','p.01 金冠2001／4000','p.02 金冠5000／6000／6001','p.03 金冠7000／桂冠3000／金龍6000','p.04 海龍2000／皇冠5028／5038','p.05 皇冠5048／5058','p.06 皇冠5198／5488','p.07 皇冠5248','p.08 無邊框5024／5300／5700','p.09 鍍鈦系列','p.10 皇冠5800／5800B','p.11 皇冠5900／6800','p.12 皇冠5588','p.13 皇冠8000・附表一 門檻・固定框','p.14 附表二 把手・玻璃加價','p.15 附表三・四 配件・加工','p.16 附表五 屏風・固定桿','p.17 瓷盆浴櫃','p.18 瓷盆・鏡櫃・浴鏡','p.19 龍頭','p.20 衛浴配件・花灑','p.21 馬桶・電腦馬桶座','p.22 浴缸・蒸氣機','p.23 輔具','p.24 健康屋・旋轉鞋架','p.25 整體衛浴','p.26 浴室門・簡易式底盤','服務據點'];
 
@@ -2933,6 +3059,7 @@ function applyPricebook(isNew){
       items = items.filter(it=>!PB2027_BATH_GONE.has(it.id));
       items.forEach(it=>{ if(PB2027_BATH_PRICE[it.id]!=null) it.price = PB2027_BATH_PRICE[it.id]; });
       items = items.concat(_clone(PB2027_BATH_NEW[c.id]||[]));
+      if(PB2027_BATH_REPLACE[c.id]) items = _clone(PB2027_BATH_REPLACE[c.id]);
     }
     c.items = items;
   });
@@ -3106,7 +3233,7 @@ body.embed .btn-copy{padding:12px 11px}
         var v = bathCart[id];
         if(v.catId !== cat.id) return;
         var fee = bathItemFee(id, v, cat);
-        items.push({name:v.name+' '+v.model, specW:'', specH:'', qty:v.qty, price:bathUnitPrice(v)+fee, install:fee,
+        items.push({name:(v.name+' '+v.model).trim(), specW:'', specH:'', qty:v.qty, price:bathUnitPrice(v)+fee, install:fee,
                     note: fee ? '含基本安裝' : (bathNoInstall[id] ? '不含安裝' : ''), photo: BATH_PHOTOS.has(id) ? absUrl('bath_imgs/'+id+'.jpg') : null});
         var rr = REMOVAL_RULES[cat.id];
         if(rr && toiletRemoval[id]){
