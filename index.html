@@ -30,7 +30,15 @@ html,body{height:100%;overflow:hidden;font-family:'Noto Sans TC',sans-serif;back
 .header{background:var(--navy);padding:10px 12px 10px;flex-shrink:0;position:relative}
 .header-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .header-logo{font-family:'Noto Serif TC',serif;font-size:18px;font-weight:700;color:var(--gold);letter-spacing:1.5px;white-space:nowrap}
-.header-sub{font-size:10.5px;color:rgba(255,255,255,.5);letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.header-sub{font-size:10.5px;color:rgba(255,255,255,.5);letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.pb-seg{display:flex;background:rgba(255,255,255,.1);border-radius:9px;padding:2px;flex-shrink:0;align-self:center}
+.pb-seg button{border:none;background:none;color:rgba(255,255,255,.7);font-family:inherit;font-size:12px;padding:6px 9px;border-radius:7px;cursor:pointer;white-space:nowrap;min-height:30px}
+.pb-seg button.on{background:white;color:var(--navy);font-weight:700}
+body.pb-new .pb-seg button.on{background:var(--gold)}
+body.pb-new .header-sub{color:var(--gold);font-weight:700}
+.pb-banner{display:none;background:#fff4d6;color:#7a5a00;font-size:12px;padding:7px 12px;border-bottom:1px solid #f0dca0;text-align:center;flex-shrink:0}
+body.pb-new .pb-banner{display:block}
+.new-tag{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:6px;background:#b23a2b;color:white;font-size:10px;font-weight:700;vertical-align:middle}
 .header-right{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:9px}
 .hbtn{background:rgba(255,255,255,.1);border:none;border-radius:9px;color:rgba(255,255,255,.85);font-size:13.5px;padding:9px 6px;min-height:40px;cursor:pointer;font-family:inherit;white-space:nowrap;text-align:center}
 .hbtn.active{background:var(--gold);color:var(--navy);font-weight:700}
@@ -286,6 +294,7 @@ select:focus{border-color:var(--gold)}
     <div class="header-row">
       <div class="header-logo">itai 一太e衛浴</div>
       <div class="header-sub">報價計算器 2026</div>
+      <div class="pb-seg" role="group" aria-label="牌價版本"><button data-pb="old" class="on" onclick="pbSwitch(false)">現行牌價</button><button data-pb="new" onclick="pbSwitch(true)">2027新牌價</button></div>
     </div>
     <div class="header-right">
       <button class="hbtn" id="btnCalc" onclick="switchTab('calc')">📋 拉門</button>
@@ -294,6 +303,7 @@ select:focus{border-color:var(--gold)}
     </div>
   </div>
 
+  <div class="pb-banner">使用中：<b>2027 新牌價</b>（2027/1/1 起生效）</div>
   <div id="mainScroll">
     <!-- ══════ TAB: 報價 ══════ -->
     <div id="tabCalc">
@@ -553,6 +563,13 @@ select:focus{border-color:var(--gold)}
         <div class="section-body">
           <div class="bath-note">安裝費依商品不同（$1,000～$3,500）｜未達 $3,000 外加運費 $150</div>
           <div id="bathAssistGrid" class="bath-grid"></div>
+        </div>
+      </div>
+      <div class="section" id="bathShoeSection" style="display:none">
+        <div class="section-hdr"><div class="snum">👟</div><div class="stitle">旋轉鞋架<span class="new-tag">2027新品</span></div></div>
+        <div class="section-body">
+          <div class="bath-note">牌價本未列安裝費，安裝請另行報價</div>
+          <div id="bathShoeGrid" class="bath-grid"></div>
         </div>
       </div>
       <div class="section" id="bathSummarySection" style="display:none">
@@ -1380,6 +1397,13 @@ const BATH_CATEGORIES = [
       {id:'ET-CB0506',      name:'養護浴座', model:'ET-CB0506', price:38000, installFeeOverride:3000},
     ]
   },
+  {
+    // 旋轉鞋架：2027 牌價本新增，現行牌價沒有此分類（品項由 2027 新牌價帶入）
+    id: 'shoerack',
+    gridId: 'bathShoeGrid',
+    installFee: 0,
+    items: []
+  },
 ];
 
 // bathCart: { itemId: {qty, price, name, model, catId} }
@@ -1438,6 +1462,7 @@ function renderBathTab(){
     if(!grid) return;
     grid.innerHTML = '';
     const sec = grid.closest('.section');
+    sec.style.display = cat.items.length ? '' : 'none';
     const hdr = sec.querySelector('.section-hdr');
     if(!hdr.dataset.acc){
       hdr.dataset.acc = '1';
@@ -1473,9 +1498,9 @@ function renderBathTab(){
         ${photoHtml}
         <div class="bath-item-cb">${qty>0?'✓':''}</div>
         <div class="bath-item-info">
-          <div class="bath-item-name">${item.name}</div>
+          <div class="bath-item-name">${item.name}${item.isNew?'<span class="new-tag">新品</span>':''}</div>
           <div class="bath-item-model">${item.model}${item.note?' · '+item.note:''}</div>
-          <div class="bath-item-installfee">安裝費 ${fmt(installFee)}/組</div>
+          <div class="bath-item-installfee">${cat.id==='shoerack'?'安裝另行報價':`安裝費 ${fmt(installFee)}/組`}</div>
           ${qty>0?`<div class="bath-qty-row">
             <button class="bath-qty-btn" onclick="bathQty('${item.id}','${cat.id}',-1,event)">－</button>
             <span class="bath-qty-num">${qty}</span>
@@ -2489,7 +2514,7 @@ function renderHandle(){
       html+=`<div class="handle-card${handleSel===h.id?' sel':''}${isStd?' is-std':''}" ${isStd?'':`onclick="selectHandle('${h.id}')"`}>
         <img src="handle_imgs/${h.id}.jpg" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
         <div class="h-id">${h.id}</div>
-        <div class="h-desc">${h.desc}・$${h.price.toLocaleString()}</div>
+        <div class="h-desc">${h.desc}・$${h.price.toLocaleString()}${h.isNew?'<span class="new-tag">新品</span>':''}</div>
         ${tag}
       </div>`;
     });
@@ -2623,7 +2648,7 @@ function renderFrames(){
   det.style.display=on?'block':'none';
   if(!on) return;
   if(!frames.length) frames.push({mat:'ps4',w:'',h:'',mullion:null,qty:1});
-  let html=`<div class="addon-note">輸入固定框的寬、高，自動查附表一（短邊對 30–100、長邊對 80–200，不足的往上一級）。<a href="#" onclick="openPricebook(14);return false">查看附表一</a></div>`;
+  let html=`<div class="addon-note">輸入固定框的寬、高，自動查附表一（短邊對 ${FF_TABLES.g4.cols[0]}–${FF_TABLES.g4.cols[FF_TABLES.g4.cols.length-1]}、長邊對 ${FF_LONG[0]}–${FF_LONG[FF_LONG.length-1]}，不足的往上一級）。<a href="#" onclick="openPricebook(14);return false">查看附表一</a></div>`;
   html+=`<div class="step-label">鋁框顏色</div><div class="step-row">
     <button class="chip${frameColor===0?' sel':''}" onclick="setFrameColor(0)">純白</button>
     <button class="chip${frameColor===1?' sel':''}" onclick="setFrameColor(1)">霧銀（加一成）</button></div>`;
@@ -2665,11 +2690,16 @@ function openPricebook(page){
   const v=document.getElementById('pbViewer'), sc=document.getElementById('pbScroll');
   if(!sc.dataset.built){
     sc.dataset.built='1';
-    sc.innerHTML=PB_PAGES.map((t,i)=>{
+    const pages=PB_NEW?PB_PAGES_2027:PB_PAGES, dir=PB_NEW?'pricebook_pages_2027':'pricebook_pages';
+    sc.innerHTML=pages.map((t,i)=>{
       const n=String(i+1).padStart(2,'0');
-      return `<div class="pb-page" id="pbPage${i+1}"><img src="pricebook_pages/p-${n}.jpg" alt="${t}" loading="lazy" width="1106" height="1551"></div>`;
+      return `<div class="pb-page" id="pbPage${i+1}"><img src="${dir}/p-${n}.jpg" alt="${t}" loading="lazy" width="1106" height="1551"></div>`;
     }).join('');
-    document.getElementById('pbJump').innerHTML=PB_PAGES.map((t,i)=>`<option value="${i+1}">${t}</option>`).join('');
+    document.getElementById('pbJump').innerHTML=pages.map((t,i)=>`<option value="${i+1}">${PB_NEW?'2027 ':''}${t}</option>`).join('');
+    sc.scrollTop=0;
+  }
+  if(!sc.dataset.listen){
+    sc.dataset.listen='1';
     // 捲動時，上方選單跟著顯示目前頁
     sc.addEventListener('scroll',()=>{
       const mid=sc.scrollTop+sc.offsetTop+sc.clientHeight/3;
@@ -2698,6 +2728,250 @@ function pbZoom(){
 // =====================================================================
 // Init
 // =====================================================================
+
+// =====================================================================
+// 2027 新牌價（VERSION 202612，2027-01-01 生效；緩衝期至 1/1）
+// 預設用現行牌價（202604），開啟「2027新牌價」才套用下面的差異。
+// 每筆 = 牌價本一格表格：'步驟1/步驟2' → 依尺寸順序的新牌價
+// =====================================================================
+const PB2027_DOORS = {
+  j2001:{
+    'PS板 3mm/缸上型（高150cm）':[11900,13000,14100],
+    'PS板 3mm/標準型（高190cm）':[13000,14200,15400],
+    '透明強玻 4mm/缸上型（高150cm）':[12300,13400,14500],
+    '透明強玻 4mm/標準型（高190cm）':[13900,15100,16300],
+  },
+  j4000:{
+    'PS板 3mm/一字二門 GA120/GB120/缸上型（高150cm）':[12200,14300],
+    'PS板 3mm/一字二門 GA120/GB120/標準型（高190cm）':[13400,15600],
+    'PS板 3mm/一字三門 GA130/GB130/缸上型（高150cm）':[12800,14300,15800],
+    'PS板 3mm/一字三門 GA130/GB130/標準型（高190cm）':[14000,15600,17200],
+    'PS板 3mm/二門轉角 GA220/標準型（高190cm）':[20500,23200],
+    'PS板 3mm/一字四門 GA140/標準型（高190cm）':[20500,23200],
+    'PS板 3mm/三門轉角 GA330/標準型（高190cm）':[22000],
+    '透明強玻 4mm/一字二門 GA120/GB120/缸上型（高150cm）':[12500],
+    '透明強玻 4mm/一字二門 GA120/GB120/標準型（高190cm）':[14000],
+    '透明強玻 4mm/一字三門 GA130/GB130/缸上型（高150cm）':[13000,14600,16200],
+    '透明強玻 4mm/一字三門 GA130/GB130/標準型（高190cm）':[14900,16500,18100],
+    '透明強玻 4mm/二門轉角 GA220/標準型（高190cm）':[21600],
+    '透明強玻 4mm/一字四門 GA140/標準型（高190cm）':[21600],
+    '透明強玻 4mm/三門轉角 GA330/標準型（高190cm）':[21900],
+  },
+  j5000:{ 'PS板 3mm':[16000,18000,20000], '透明強玻 4mm':[16800,18800,20800] },
+  j6000:{ '':[18400,20100,21800] },
+  j6001:{ '':[16800,17800,18800] },
+  j7000:{ '':[25500,27500,29500] },
+  h5028:{ '':[28700,32100] },
+  h5038:{ '單開門+固定面':[27000,30200,33400], '雙開門+左右固定面（一字四門）':[41300,44000,46700] },
+  h5048:{ '單開型+固定面':[19300,22000], '單開+雙固定面':[22700,25400,28100], '二門轉角':[28100,31400], '一字四門':[28100,31400] },
+  h5058:{ '單開門+固定面':[24200,27200,30200], '單開+雙固定面':[28700,31700,34700],
+          '雙開門+左右固定面（一字四門）':[35200,38200,41200], '二門轉角':[37200,40700] },
+  h5248al:{
+    '一字單開+固定面/無緩衝':[21400,23500], '一字單開+固定面/單緩衝':[22200,24300], '一字單開+固定面/雙緩衝':[23000,25100],
+    '一字單開+左右固定面/無緩衝':[23900,27100], '一字單開+左右固定面/單緩衝':[24700,27900], '一字單開+左右固定面/雙緩衝':[25500,28700],
+    '一字四門/無緩衝':[31300,34200], '一字四門/單緩衝':[32900,35800],
+    'L型單開+轉角固定面/無緩衝':[24100,26800], 'L型單開+轉角固定面/單緩衝':[24900,27600], 'L型單開+轉角固定面/雙緩衝':[25700,28400],
+    '二門轉角/無緩衝':[31000,34600], '二門轉角/單緩衝':[32600,36200],
+  },
+  h5248ss:{
+    '一字單開+固定面/無緩衝':[24400,26900], '一字單開+固定面/單緩衝':[25200,27700], '一字單開+固定面/雙緩衝':[26000,28500],
+    '一字單開+左右固定面/無緩衝':[27700,31600], '一字單開+左右固定面/單緩衝':[28500,32400], '一字單開+左右固定面/雙緩衝':[29300,33200],
+    '一字四門/無緩衝':[35400,39100], '一字四門/單緩衝':[37000,40700],
+  },
+  h5488:{ '':[38800] },
+  h5024:{ '單開門':[15000], '單開門+固定面':[20900,22100,23300], '單開門+左右固定面':[26500,28100,29700],
+          '90度轉角型（單開+雙固）':[29900,32900], '五角型（單開+雙固）':[30800,33800] },
+  h5024ti:{ '單開門':[21600], '單開門+固定面':[35900,37200,38500], '單開門+左右固定面':[46500,48100,49700],
+            '90度轉角型（單開+雙固）':[52900,56000], '五角型（單開+雙固）':[52900,56000] },
+  h5300:{ '單開門':[16600], '單開門+固定面':[22400,23700,25000], '單開門+左右固定面':[29600,31100,32600],
+          '90度轉角型（單開+雙固）':[32900,35900], '五角型（單開+雙固）':[33800,36800] },
+  h5588:{ '90度轉角型':[34300,38800], '五角型':[36900] },
+  h5800:{ '單開門':[16600], '單開門+固定面':[23700,25000,26300], '單開門+左右固定面':[32300,33900,35500],
+          'L型（單開+雙固）':[35700,38700], '五角型（單開+雙固）':[36600,39600] },
+  h5800b:{ '單開門':[17300], '單開門+固定面':[25500,27000,28500], '單開門+左右固定面':[34800,36600,38400],
+           'L型（單開+雙固）':[38700,42000], '五角型（單開+雙固）':[38800,42100] },
+  h5900:{ '單開門':[18400], '單開門+固定面':[24300,25400,26500], '單開門+左右固定面':[30200,31300,32400],
+          'L型（單開+雙固）':[33200,36200], '五角型（單開+雙固）':[35900,38900] },
+  h6800:{ '摺疊門':[25400], '摺疊門+固定面':[29000,32200] },
+  h5198:{ '8mm/單開門':[22100], '8mm/單開門+固定面':[27400,28600,29800], '8mm/90度轉角型（單開+雙固）':[36300,39200],
+          '10mm/單開門':[25200], '10mm/單開門+固定面':[31400,33000,34600], '10mm/90度轉角型（單開+雙固）':[41600,45100] },
+  h8000:{
+    '8mm/單開門+固定面':[35700,37700,39700], '8mm/單開門+左右固定面':[37400,39400,41400], '8mm/90度轉角型':[44600,47800], '8mm/五角型':[49000,52200],
+    '10mm/單開門+固定面':[38100,40300,42500], '10mm/單開門+左右固定面':[40300,42500,44700], '10mm/90度轉角型':[48200,51900], '10mm/五角型':[52600,56300],
+  },
+  jinlong6000:{ '':[20900] },
+  guiguan3000:{ '砂膜強玻 5mm':[19100,20000], '白色壓克力板 5mm':[21500,20000] },
+  hailong2000:{ 'PS板 3mm':[10400,11000], '透明強玻 4mm':[11000] },
+};
+// 同一張牌價表的款式（5100＝5024、5700＝5300、5100鍍鈦＝5024鍍鈦）
+PB2027_DOORS.h5100 = PB2027_DOORS.h5024;
+PB2027_DOORS.h5700 = PB2027_DOORS.h5300;
+PB2027_DOORS.h5100ti = PB2027_DOORS.h5024ti;
+// 黑色款依售價再加二成（照現行做法，由新牌價換算）
+const PB2027_SCALED = { h5248b:['h5248al',1.2], h5024b:['h5024',1.2], h5100b:['h5100',1.2] };
+// 2027 新增規格
+const PB2027_NEW_VARIANTS = {
+  h5588:[ V(['一字型（單開門+固定面+轉角框料）'],200,'I',[['玻璃側120cm以內×轉角框料側120cm以內',31400]]) ],
+};
+// 附表一 人造石門檻
+const PB2027_THRESH = { YUANHU:[1700,1900,2200], YIZI:[1400,1600], L:[1800,2200], WUJIAO:[1600,1800,2200] };
+// 附表三 擋水鋁條（黑色B）
+const PB2027_STRIP = { B:{'100':160,'210':290,'310':420} };
+// 附表二 新增把手
+const PB2027_NEW_HANDLES = [
+  {id:'ET-29-WG', price:1800, desc:'水晶把手 白金'},
+  {id:'ET-30-WG', price:1800, desc:'水晶把手 白金'},
+  {id:'ET-29-MG', price:2300, desc:'水晶把手 霧金'},
+  {id:'ET-29-SG', price:2300, desc:'水晶把手 亮金'},
+  {id:'ET-30-MG', price:2300, desc:'水晶把手 霧金'},
+  {id:'ET-30-SG', price:2300, desc:'水晶把手 亮金'},
+];
+// 附表一 固定框（2027 版只列高 100／150／200、寬 30～90）
+const PB2027_FF = {
+  long:[100,150,200], mullion:[500,750,1000],
+  tables:{
+    ps3:{cols:[30,50], rows:[[2400,2700],[3400,3900],[4400,4900]]},
+    ps4:{cols:[30,50,70,90], rows:[[2500,2900,3300,3700],[3600,4300,5000,5700],[4600,5300,6000,6700]]},
+    g4:{cols:[30,50,70,90], rows:[[2600,3000,3400,3800],[3600,4300,5000,5700],[4800,5500,6200,6900]]},
+  }
+};
+// 衛浴：改價（品項 id → 新牌價）
+const PB2027_BATH_PRICE = {
+  'Z-P-412MB':6400, 'ET-SL-333':16200,
+  'ET-7006A':8800, 'ET-7007A':8200, 'ET-7008A':8900, 'ET-7009A':11100, 'ET-7010A':10500,
+  'HG204D':2300, 'HG206V':2300,
+  'EC-9050A':4700, 'EC-9335-70':5100, 'EC-9335-80':5500, 'EC-9048A':5200, 'EC-9048AC':4600,
+  'EC-561':4100, 'EC-551B':4200, 'EC-540NX':4000,
+  'Z-GLDC001-1':13600, 'Z-GLDC002-1':18200, 'Z-GLDC004-1':13900, 'Z-GLDC006-1':12800,
+  'Z-GLDM001':14500, 'Z-GLDM002':14500, 'Z-GLDM007':14500, 'Z-GLDM006':12800,
+  'ET-TD-685':3500, 'ET-D-9788':4200, 'ET-D-9788MB':5100, 'ET-SD-606':3700, 'ET-D-9765':4700, 'ET-D-9765MB':5600,
+  'Z-D-115':1400, 'Z-D-118':1700,
+  'ET-8917G-75':5100,
+};
+// 衛浴：2027 牌價本已無此品項（或暫停銷售），新牌價模式下不顯示
+const PB2027_BATH_GONE = new Set([
+  'ET-FDB878',                                   // 暫停銷售
+  'Z-GLDC003-1', 'Z-GLDM003',
+  'Z-SF005', 'Z-SF006-60', 'Z-SF006-70', 'Z-SF006-80', 'ET-SF3006', 'ET-SF3007',
+  'Z-A147', 'Z-A157', 'Z-A177',
+  'ET-S78-6', 'ET-S78-8', 'ET-S78-10',
+  'Z-SB-0403', 'Z-SB-0405', 'Z-H-88', 'Z-WP-1100', 'Z-WP-1400',
+]);
+// 衛浴：2027 新品（加在分類最後）
+const PB2027_BATH_NEW = {
+  toilet:[ {id:'ET-7013', name:'省水馬桶', model:'ET-7013-30/40', price:8200, note:'70×38×73cm・管距30/40cm', isNew:true} ],
+  smarttoilet:[ {id:'ET-FDA21258', name:'智慧型馬桶', model:'ET-FDA21258-30/40', price:39500, note:'69.3×42.3×50.3cm', isNew:true} ],
+  basin:[ {id:'EC-AK53', name:'浴櫃腳架(20cm)', model:'EC-AK53', price:900, installFeeOverride:0, isNew:true} ],
+  faucet:[
+    {id:'ET-K199008A',    name:'面盆龍頭', model:'ET-K199008A',    price:3300, note:'H18cm・不銹鋼毛絲面', isNew:true},
+    {id:'ET-K199011A',    name:'面盆龍頭', model:'ET-K199011A',    price:3200, note:'H15.2cm・不銹鋼毛絲面', isNew:true},
+    {id:'ET-K199003A-GS', name:'面盆龍頭(槍灰)', model:'ET-K199003A-GS', price:5800, note:'H15cm', isNew:true},
+    {id:'ET-K199005A-MB', name:'面盆龍頭(消光黑)', model:'ET-K199005A-MB', price:5500, note:'H16cm', isNew:true},
+    {id:'ET-K199003B-GS', name:'沐浴龍頭(槍灰)', model:'ET-K199003B-GS', price:7800, isNew:true},
+    {id:'ET-K199005B-MB', name:'沐浴龍頭(消光黑)', model:'ET-K199005B-MB', price:7100, isNew:true},
+  ],
+  shoerack:[
+    {id:'ET-CAS-06', name:'6層旋轉鞋架',  model:'ET-CAS-06', price:7700,  note:'存鞋量24雙', isNew:true},
+    {id:'ET-CAS-08', name:'8層旋轉鞋架',  model:'ET-CAS-08', price:10000, note:'存鞋量32雙', isNew:true},
+    {id:'ET-CAS-10', name:'10層旋轉鞋架', model:'ET-CAS-10', price:12200, note:'存鞋量40雙', isNew:true},
+    {id:'ET-CAS-12', name:'12層旋轉鞋架', model:'ET-CAS-12', price:13600, note:'存鞋量48雙', isNew:true},
+  ],
+};
+// 2027 牌價本頁面（牌價本分頁用）
+const PB_PAGES_2027=['封面','p.01 金冠2001／4000','p.02 金冠5000／6000／6001','p.03 金冠7000／桂冠3000／金龍6000','p.04 海龍2000／皇冠5028／5038','p.05 皇冠5048／5058','p.06 皇冠5198／5488','p.07 皇冠5248','p.08 無邊框5024／5300／5700','p.09 鍍鈦系列','p.10 皇冠5800／5800B','p.11 皇冠5900／6800','p.12 皇冠5588','p.13 皇冠8000・附表一 門檻・固定框','p.14 附表二 把手・玻璃加價','p.15 附表三・四 配件・加工','p.16 附表五 屏風・固定桿','p.17 瓷盆浴櫃','p.18 瓷盆・鏡櫃・浴鏡','p.19 龍頭','p.20 衛浴配件・花灑','p.21 馬桶・電腦馬桶座','p.22 浴缸・蒸氣機','p.23 輔具','p.24 健康屋・旋轉鞋架','p.25 整體衛浴','p.26 浴室門・簡易式底盤','服務據點'];
+
+// ---------------------------------------------------------------------
+// 切換：現行牌價 ⇄ 2027 新牌價（每次開啟都從現行牌價開始）
+// ---------------------------------------------------------------------
+let PB_NEW = false;
+const _clone = o => JSON.parse(JSON.stringify(o));
+const PB_BASE = {
+  doors: Object.fromEntries(PRODUCTS.map(p=>[p.id, _clone(p.variants)])),
+  bath: Object.fromEntries(BATH_CATEGORIES.map(c=>[c.id, _clone(c.items)])),
+  thresh: {YUANHU:THRESH_YUANHU.map(t=>t.price), YIZI:THRESH_YIZI.map(t=>t.price), L:THRESH_L.map(t=>t.price), WUJIAO:THRESH_WUJIAO.map(t=>t.price)},
+  strip: _clone(STRIP_PRICES),
+  handles: _clone(HANDLES),
+  ff: {long:FF_LONG.slice(), mullion:FF_MULLION.slice(), tables:_clone(FF_TABLES)},
+};
+function _setArr(arr, vals){ arr.splice(0, arr.length, ...vals); }
+
+function applyPricebook(isNew){
+  PB_NEW = !!isNew;
+  // 拉門
+  PRODUCTS.forEach(p=>{
+    let vs = _clone(PB_BASE.doors[p.id]);
+    const patch = PB_NEW && PB2027_DOORS[p.id];
+    if(patch){
+      vs.forEach(v=>{
+        const np = patch[v.path.join('/')];
+        if(np) v.sizes.forEach((s,i)=>{ if(np[i]!=null) s.price = np[i]; });
+      });
+    }
+    if(PB_NEW && PB2027_NEW_VARIANTS[p.id]) vs = vs.concat(_clone(PB2027_NEW_VARIANTS[p.id]).map(v=>Object.assign(v,{isNew:true})));
+    p.variants = vs;
+  });
+  if(PB_NEW) Object.entries(PB2027_SCALED).forEach(([id,[src,mult]])=>{
+    const p=getP(id), s=getP(src); if(p&&s) p.variants = scaleVariants(s.variants, mult);
+  });
+  // 門檻
+  const th = PB_NEW ? PB2027_THRESH : PB_BASE.thresh;
+  [['YUANHU',THRESH_YUANHU],['YIZI',THRESH_YIZI],['L',THRESH_L],['WUJIAO',THRESH_WUJIAO]].forEach(([k,arr])=>arr.forEach((t,i)=>{ t.price = th[k][i]; }));
+  // 擋水鋁條
+  Object.keys(STRIP_PRICES).forEach(c=>Object.assign(STRIP_PRICES[c], PB_BASE.strip[c], PB_NEW ? (PB2027_STRIP[c]||{}) : {}));
+  // 把手
+  _setArr(HANDLES, _clone(PB_BASE.handles).concat(PB_NEW ? _clone(PB2027_NEW_HANDLES).map(h=>Object.assign(h,{isNew:true})) : []));
+  // 固定框
+  const ff = PB_NEW ? PB2027_FF : PB_BASE.ff;
+  _setArr(FF_LONG, ff.long); _setArr(FF_MULLION, ff.mullion);
+  Object.keys(FF_TABLES).forEach(k=>{ FF_TABLES[k].cols = ff.tables[k].cols.slice(); FF_TABLES[k].rows = _clone(ff.tables[k].rows); });
+  // 衛浴
+  BATH_CATEGORIES.forEach(c=>{
+    let items = _clone(PB_BASE.bath[c.id]);
+    if(PB_NEW){
+      items = items.filter(it=>!PB2027_BATH_GONE.has(it.id));
+      items.forEach(it=>{ if(PB2027_BATH_PRICE[it.id]!=null) it.price = PB2027_BATH_PRICE[it.id]; });
+      items = items.concat(_clone(PB2027_BATH_NEW[c.id]||[]));
+    }
+    c.items = items;
+  });
+  // 已選的衛浴品項：換成對應牌價，新牌價已無的品項移除
+  let dropped=0;
+  Object.keys(bathCart).forEach(id=>{
+    const cat = BATH_CATEGORIES.find(c=>c.id===bathCart[id].catId);
+    const it = cat && cat.items.find(x=>x.id===id);
+    if(!it){ delete bathCart[id]; delete toiletRemoval[id]; delete bathNoInstall[id]; dropped++; }
+    else bathCart[id].price = it.price;
+  });
+  // 拉門：目前選的規格若在此牌價不存在（例如 5588 一字型），清掉規格重選
+  if(selectedId){
+    const p=getP(selectedId);
+    const ok = p && p.variants.some(v=>v.path.join('/')===stepSel.join('/'));
+    if(!ok && stepSel.length){ stepSel=[]; sizeSel=null; }
+  }
+  if(typeof handleSel!=='undefined' && handleSel && !HANDLES.some(h=>h.id===handleSel)) handleSel=null;
+  pbRefreshUI();
+  return dropped;
+}
+
+function pbRefreshUI(){
+  document.body.classList.toggle('pb-new', PB_NEW);
+  const sub=document.querySelector('.header-sub');
+  if(sub) sub.textContent = PB_NEW ? '2027 新牌價' : '報價計算器 2026';
+  document.querySelectorAll('.pb-seg button').forEach(b=>b.classList.toggle('on', (b.dataset.pb==='new')===PB_NEW));
+  // 牌價本頁面重建
+  const sc=document.getElementById('pbScroll'); if(sc) delete sc.dataset.built;
+  renderCards();
+  if(selectedId){ renderSpec(); updateHeight(); updateWidthLabel(); renderAddons(); calculate(); renderThresholdDetail(); }
+  showSections();
+  renderBathTab(); renderBathSummary();
+}
+
+function pbSwitch(toNew){
+  if(!!toNew===PB_NEW) return;
+  const dropped = applyPricebook(toNew);
+  showToast(toNew ? '已切換為 2027 新牌價' + (dropped?`（移除 ${dropped} 項已停售品項）`:'') : '已切回現行牌價（202604）');
+}
+
 loadData();
 renderCards();
 showSections();
