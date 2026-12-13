@@ -36,8 +36,8 @@ html,body{height:100%;overflow:hidden;font-family:'Noto Sans TC',sans-serif;back
 .pb-seg button.on{background:white;color:var(--navy);font-weight:700}
 body.pb-new .pb-seg button.on{background:var(--gold)}
 body.pb-new .header-sub{color:var(--gold);font-weight:700}
-.pb-banner{display:none;background:#fff4d6;color:#7a5a00;font-size:12px;padding:7px 12px;border-bottom:1px solid #f0dca0;text-align:center;flex-shrink:0}
-body.pb-new .pb-banner{display:block}
+.pb-banner{display:none !important;background:#fff4d6;color:#7a5a00;font-size:12px;padding:7px 12px;border-bottom:1px solid #f0dca0;text-align:center;flex-shrink:0}
+body.pb-warn .pb-banner{display:block !important}
 .new-tag{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:6px;background:#b23a2b;color:white;font-size:10px;font-weight:700;vertical-align:middle}
 .header-right{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:9px}
 .hbtn{background:rgba(255,255,255,.1);border:none;border-radius:9px;color:rgba(255,255,255,.85);font-size:13.5px;padding:9px 6px;min-height:40px;cursor:pointer;font-family:inherit;white-space:nowrap;text-align:center}
@@ -2884,6 +2884,8 @@ const PB_PAGES_2027=['封面','p.01 金冠2001／4000','p.02 金冠5000／6000�
 // 切換：現行牌價 ⇄ 2027 新牌價（每次開啟都從現行牌價開始）
 // ---------------------------------------------------------------------
 let PB_NEW = false;
+// 2027/1/1（台灣時間）起自動改用 2027 新牌價；之後仍可切回舊牌價查價
+const PB_AUTO_NEW = Date.now() >= Date.UTC(2026,11,31,16,0,0);
 const _clone = o => JSON.parse(JSON.stringify(o));
 const PB_BASE = {
   doors: Object.fromEntries(PRODUCTS.map(p=>[p.id, _clone(p.variants)])),
@@ -2955,8 +2957,15 @@ function applyPricebook(isNew){
 
 function pbRefreshUI(){
   document.body.classList.toggle('pb-new', PB_NEW);
+  const warn = PB_AUTO_NEW ? !PB_NEW : PB_NEW;
+  document.body.classList.toggle('pb-warn', warn);
+  const bn=document.querySelector('.pb-banner');
+  if(bn) bn.innerHTML = PB_AUTO_NEW ? '使用中：<b>舊牌價（202604）</b>・已於 2027/1/1 停用，僅供查價' : '使用中：<b>2027 新牌價</b>（2027/1/1 起生效）';
+  const bo=document.querySelector('.pb-seg button[data-pb=old]'), bnw=document.querySelector('.pb-seg button[data-pb=new]');
+  if(bo) bo.textContent = PB_AUTO_NEW ? '舊牌價' : '現行牌價';
+  if(bnw) bnw.textContent = PB_AUTO_NEW ? '2027牌價' : '2027新牌價';
   const sub=document.querySelector('.header-sub');
-  if(sub) sub.textContent = PB_NEW ? '2027 新牌價' : '報價計算器 2026';
+  if(sub) sub.textContent = PB_AUTO_NEW ? (PB_NEW ? '報價計算器 2027' : '舊牌價 202604') : (PB_NEW ? '2027 新牌價' : '報價計算器 2026');
   document.querySelectorAll('.pb-seg button').forEach(b=>b.classList.toggle('on', (b.dataset.pb==='new')===PB_NEW));
   // 牌價本頁面重建
   const sc=document.getElementById('pbScroll'); if(sc) delete sc.dataset.built;
@@ -2969,10 +2978,12 @@ function pbRefreshUI(){
 function pbSwitch(toNew){
   if(!!toNew===PB_NEW) return;
   const dropped = applyPricebook(toNew);
-  showToast(toNew ? '已切換為 2027 新牌價' + (dropped?`（移除 ${dropped} 項已停售品項）`:'') : '已切回現行牌價（202604）');
+  if(PB_AUTO_NEW) showToast(toNew ? '已切回 2027 牌價' + (dropped?`（移除 ${dropped} 項已停售品項）`:'') : '已切換為舊牌價（202604），僅供查價');
+  else showToast(toNew ? '已切換為 2027 新牌價' + (dropped?`（移除 ${dropped} 項已停售品項）`:'') : '已切回現行牌價（202604）');
 }
 
 loadData();
+if(PB_AUTO_NEW) applyPricebook(true);
 renderCards();
 showSections();
 // Set calc tab active
